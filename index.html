@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>王城戦（KvK）事前分析｜王国 #898 vs 王国 #699</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0b101b;
+  --bg2: #121a2c;
+  --card: rgba(20, 29, 48, 0.86);
+  --border: rgba(212, 175, 55, 0.28);
+  --gold: #f0c95c;
+  --blue: #4ea8ff;
+  --red: #ff6b7a;
+  --green: #3ddc97;
+  --amber: #ffb74d;
+  --text: #e9eef7;
+  --muted: #9fb0cc;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  background: radial-gradient(circle at 15% 0%, #192642 0%, var(--bg) 55%);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(11, 16, 27, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1180px; margin: 0 auto; padding: 10px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.brand { font-weight: 800; color: var(--gold); letter-spacing: 0.03em; font-size: 0.98rem; white-space: nowrap; }
+.nav-links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.nav-links a {
+  color: var(--muted); text-decoration: none; font-size: 0.84rem; padding: 4px 8px;
+  border-radius: 6px; transition: background 0.15s, color 0.15s;
+}
+.nav-links a:hover { background: rgba(240, 201, 92, 0.14); color: var(--gold); }
+#langSelect {
+  background: #162138; color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 0.85rem; cursor: pointer;
+}
+.container { max-width: 1180px; margin: 0 auto; padding: 22px 16px 64px; }
+.hero {
+  background: linear-gradient(135deg, rgba(24, 38, 68, 0.94), rgba(14, 21, 36, 0.94));
+  border: 1px solid var(--border); border-radius: 18px; padding: 28px 24px;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.45); margin-bottom: 22px;
+}
+.badge {
+  display: inline-block; padding: 4px 12px; border-radius: 999px;
+  background: rgba(240, 201, 92, 0.16); border: 1px solid rgba(240, 201, 92, 0.5);
+  color: var(--gold); font-size: 0.78rem; font-weight: 700; margin-bottom: 10px;
+}
+.hero h1 { font-size: clamp(1.45rem, 3.2vw, 2.15rem); line-height: 1.25; margin-bottom: 8px; }
+.hero-sub { color: var(--muted); font-size: 0.96rem; margin-bottom: 14px; }
+.disclaimer {
+  font-size: 0.82rem; color: #ffd98e; background: rgba(255, 183, 77, 0.1);
+  border-inline-start: 3px solid var(--amber); padding: 9px 12px; border-radius: 6px;
+}
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px;
+}
+.kpi-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+}
+.kpi-card.win { border-top: 3px solid var(--green); }
+.kpi-card.warn { border-top: 3px solid var(--red); }
+.kpi-card.even { border-top: 3px solid var(--amber); }
+.kpi-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+.kpi-val { font-size: 1.2rem; font-weight: 800; color: #fff; margin-bottom: 4px; direction: ltr; unicode-bidi: isolate; }
+.kpi-sub { font-size: 0.8rem; color: var(--gold); }
+section {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 22px 20px; margin-bottom: 22px;
+}
+section h2 {
+  font-size: 1.25rem; color: var(--gold); margin-bottom: 10px;
+  padding-bottom: 8px; border-bottom: 1px solid rgba(240, 201, 92, 0.22);
+}
+section h3 { font-size: 1.02rem; color: #dce7fa; margin: 18px 0 10px; }
+.lead { color: #d4dfef; margin-bottom: 14px; font-size: 0.95rem; }
+.bullet-list { list-style: none; display: grid; gap: 10px; }
+.bullet-list li {
+  background: rgba(11, 16, 27, 0.55); border: 1px solid rgba(255,255,255,0.08);
+  border-inline-start: 3px solid var(--blue); padding: 10px 14px; border-radius: 8px; font-size: 0.92rem;
+}
+.note-box {
+  margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+  background: rgba(61, 220, 151, 0.1); border: 1px solid rgba(61, 220, 151, 0.35);
+  color: #d7ffec; font-size: 0.9rem;
+}
+.charts-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px 0; }
+.chart-card {
+  background: rgba(11, 16, 27, 0.68); border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 12px; padding: 14px; min-width: 0;
+}
+.chart-title { font-size: 0.9rem; font-weight: 700; color: var(--gold); margin-bottom: 10px; }
+.chart-wrap { position: relative; height: 290px; width: 100%; direction: ltr; unicode-bidi: isolate; }
+.chart-wrap.tall { height: 330px; }
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.09); }
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 560px; }
+th, td { padding: 9px 11px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: start; }
+th { background: rgba(240, 201, 92, 0.12); color: var(--gold); font-weight: 700; white-space: nowrap; }
+tr:hover td { background: rgba(255,255,255,0.03); }
+.num, code { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tag-898 { display: inline-block; padding: 2px 7px; border-radius: 5px; background: rgba(78,168,255,0.18); color: #8bc7ff; font-weight: 700; font-size: 0.78rem; }
+.tag-699 { display: inline-block; padding: 2px 7px; border-radius: 5px; background: rgba(255,107,122,0.18); color: #ff9ba5; font-weight: 700; font-size: 0.78rem; }
+.risk-hi { color: #ff808e; font-weight: 700; }
+.risk-md { color: #ffd07a; font-weight: 600; }
+.gloss-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gloss-item { background: rgba(11, 16, 27, 0.55); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px; }
+.gloss-term { color: var(--gold); font-weight: 800; font-size: 0.9rem; margin-bottom: 4px; direction: ltr; unicode-bidi: isolate; }
+.gloss-desc { color: var(--muted); font-size: 0.84rem; }
+footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 24px; }
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .charts-2col { grid-template-columns: 1fr; }
+  .gloss-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .hero { padding: 18px 14px; }
+  section { padding: 16px 12px; }
+  .nav-links { display: none; }
+}
+
+.step-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 12px 0 18px; }
+.step-card {
+  background: rgba(11, 16, 27, 0.65); border: 1px solid rgba(240, 201, 92, 0.25);
+  border-top: 3px solid var(--gold); border-radius: 12px; padding: 14px;
+}
+.step-tag { font-size: 0.74rem; font-weight: 800; color: var(--gold); letter-spacing: 0.04em; margin-bottom: 5px; }
+.step-title { font-size: 0.94rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+.step-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.55; }
+.preline { white-space: pre-line; }
+@media (max-width: 900px) { .step-grid { grid-template-columns: 1fr; } }
+
+.infog-box {
+  background: rgba(11, 16, 27, 0.72); border: 1px solid rgba(240, 201, 92, 0.3);
+  border-radius: 14px; padding: 16px; margin: 14px 0 18px;
+}
+.infog-title { font-size: 0.96rem; font-weight: 800; color: var(--gold); margin-bottom: 10px; }
+.svg-wrap { width: 100%; overflow-x: auto; direction: ltr; unicode-bidi: isolate; }
+.svg-wrap svg { width: 100%; min-width: 560px; height: auto; display: block; }
+.calc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.calc-field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+.calc-field input {
+  width: 100%; background: #162138; color: #fff; border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 10px; font-size: 0.96rem; font-weight: 700; direction: ltr;
+}
+.margin-btns { display: flex; gap: 6px; }
+.m-btn {
+  flex: 1; padding: 9px 6px; border-radius: 8px; border: 1px solid var(--border);
+  background: #162138; color: var(--text); font-weight: 700; cursor: pointer; font-size: 0.88rem;
+}
+.m-btn.active { background: var(--gold); color: #0b101b; border-color: var(--gold); }
+.utc-row { display: flex; gap: 6px; }
+.utc-btn {
+  background: rgba(78,168,255,0.2); border: 1px solid var(--blue); color: #9cd1ff;
+  border-radius: 8px; padding: 0 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.calc-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.res-card {
+  background: rgba(20, 29, 48, 0.95); border: 1px solid rgba(61, 220, 151, 0.45);
+  border-radius: 12px; padding: 14px;
+}
+.res-card.ng { border-color: var(--red); background: rgba(255, 107, 122, 0.14); grid-column: 1 / -1; }
+.res-lbl { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+.res-big { font-size: 1.18rem; font-weight: 800; color: var(--green); direction: ltr; unicode-bidi: isolate; }
+.res-card.ng .res-big { color: #ff8a96; }
+.res-sub { font-size: 0.82rem; color: #d5e2f5; margin-top: 4px; }
+.copy-btn {
+  width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--gold);
+  background: rgba(240, 201, 92, 0.16); color: var(--gold); font-weight: 800;
+  font-size: 0.88rem; cursor: pointer; transition: background 0.15s;
+}
+.copy-btn:hover { background: rgba(240, 201, 92, 0.28); }
+.sig-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0 18px; }
+.sig-card {
+  background: rgba(11, 16, 27, 0.65); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px;
+}
+.sig-head { display: flex; align-items: center; gap: 10px; }
+.sig-icon { font-size: 1.55rem; line-height: 1; }
+.sig-code { font-size: 0.96rem; font-weight: 800; color: #fff; }
+.sig-when { font-size: 0.76rem; color: var(--gold); font-weight: 700; }
+.sig-act { font-size: 0.83rem; color: var(--muted); }
+.mat-ok { background: rgba(61, 220, 151, 0.16); color: #8affc8; font-weight: 700; text-align: center !important; }
+.mat-tight { background: rgba(255, 183, 77, 0.18); color: #ffd68a; font-weight: 700; text-align: center !important; }
+.mat-ng { background: rgba(255, 107, 122, 0.18); color: #ff9aa4; font-weight: 700; text-align: center !important; }
+.mat-legend { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+@media (max-width: 900px) {
+  .calc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calc-results { grid-template-columns: 1fr; }
+  .sig-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .calc-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">⚔️ KvK #898 vs #699</div>
+    <nav class="nav-links" id="navLinks"></nav>
+    <select id="langSelect" aria-label="Language">
+      <option value="ja">日本語 (JA)</option>
+      <option value="en">English (EN)</option>
+      <option value="ar">العربية (AR)</option>
+      <option value="tr">Türkçe (TR)</option>
+      <option value="zh">简体中文 (ZH)</option>
+      <option value="ko">한국어 (KO)</option>
+    </select>
+  </div>
+</header>
+
+<main class="container">
+  <div class="hero">
+    <div class="badge" id="heroBadge"></div>
+    <h1 id="heroH1"></h1>
+    <div class="hero-sub" id="heroSub"></div>
+    <div class="disclaimer" id="heroDisclaimer"></div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <section id="sec1">
+    <h2 id="sec1H"></h2>
+    <p class="lead" id="sec1Lead"></p>
+    <ul class="bullet-list" id="sec1List"></ul>
+    <h3 id="allianceH"></h3>
+    <div class="table-wrap"><table id="allianceTbl"></table></div>
+    <div class="disclaimer" id="allianceNote" style="margin-top:10px;"></div>
+  </section>
+
+  <section id="sec2">
+    <h2 id="sec2H"></h2>
+    <p class="lead" id="sec2Lead"></p>
+    <h3 id="capTblH"></h3>
+    <div class="table-wrap"><table id="capTbl"></table></div>
+    <div class="note-box" id="capNote"></div>
+
+    <div class="charts-2col">
+      <div class="chart-card">
+        <div class="chart-title" id="ch1Title"></div>
+        <div class="chart-wrap"><canvas id="ch1"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title" id="ch2Title"></div>
+        <div class="chart-wrap"><canvas id="ch2"></canvas></div>
+      </div>
+    </div>
+
+    <h3 id="jtblH"></h3>
+    <div class="table-wrap"><table id="jtbl"></table></div>
+  </section>
+
+  <section id="sec3">
+    <h2 id="sec3H"></h2>
+    <p class="lead" id="sec3Lead"></p>
+    <div class="charts-2col">
+      <div class="chart-card">
+        <div class="chart-title" id="ch3Title"></div>
+        <div class="chart-wrap"><canvas id="ch3"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title" id="ch4Title"></div>
+        <div class="chart-wrap"><canvas id="ch4"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec4">
+    <h2 id="sec4H"></h2>
+    <p class="lead" id="sec4Lead"></p>
+    <div class="chart-card" style="margin-bottom:16px;">
+      <div class="chart-title" id="ch5Title"></div>
+      <div class="chart-wrap tall"><canvas id="ch5"></canvas></div>
+    </div>
+    <h3 id="t699H"></h3>
+    <div class="table-wrap"><table id="t699"></table></div>
+    <h3 id="t898H"></h3>
+    <div class="table-wrap"><table id="t898"></table></div>
+  </section>
+
+  <section id="secCounter">
+    <h2 id="csecH"></h2>
+    <p class="lead" id="csecLead"></p>
+    <h3 id="ctheoryH"></h3>
+    <div class="step-grid" id="ctheoryGrid"></div>
+
+    <h3 id="novcH"></h3>
+    <p class="lead" id="novcLead"></p>
+
+    <div class="infog-box">
+      <div class="infog-title" id="svgTitle"></div>
+      <div class="svg-wrap" id="timelineSvgWrap"></div>
+    </div>
+
+    <div class="infog-box">
+      <div class="infog-title" id="calcTitle"></div>
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label for="inMe" id="lblMe"></label>
+          <input type="number" id="inMe" value="45" min="5" max="300">
+        </div>
+        <div class="calc-field">
+          <label for="inMa" id="lblMa"></label>
+          <input type="number" id="inMa" value="35" min="5" max="300">
+        </div>
+        <div class="calc-field">
+          <label id="lblS"></label>
+          <div class="margin-btns">
+            <button type="button" class="m-btn" data-s="1">+1s</button>
+            <button type="button" class="m-btn active" data-s="2">+2s</button>
+            <button type="button" class="m-btn" data-s="3">+3s</button>
+          </div>
+        </div>
+        <div class="calc-field">
+          <label for="inErem" id="lblErem"></label>
+          <div class="utc-row">
+            <input type="text" id="inErem" value="04:55" placeholder="04:55">
+            <button type="button" class="utc-btn" id="btnUtc"></button>
+          </div>
+        </div>
+      </div>
+      <div class="calc-results" id="calcResults"></div>
+      <button type="button" class="copy-btn" id="btnCopy"></button>
+    </div>
+
+    <h3 id="sigTitle"></h3>
+    <div class="sig-grid" id="sigGrid"></div>
+
+    <h3 id="matTitle"></h3>
+    <div class="table-wrap"><table id="matTbl"></table></div>
+    <div class="mat-legend" id="matLegend"></div>
+
+    <h3 id="splitH"></h3>
+    <div class="table-wrap"><table id="splitTbl"></table></div>
+    <div class="note-box" id="splitNote"></div>
+  </section>
+
+  <section id="sec5">
+    <h2 id="sec5H"></h2>
+    <h3 id="flagdH"></h3>
+    <p class="lead" id="flagdLead"></p>
+    <div class="table-wrap"><table id="flagdTbl"></table></div>
+    <h3 id="actionH"></h3>
+    <div class="table-wrap"><table id="actionTbl"></table></div>
+  </section>
+
+  <section id="glossary">
+    <h2 id="glossH"></h2>
+    <div class="gloss-grid" id="glossGrid"></div>
+  </section>
+
+  <footer>
+    <span id="footerMeta"></span>
+  </footer>
+</main>
+
+<script>
+const KVK_DATA = {"fetched_at":"2026-12-28 01:07:43 JST","fetched_at_898":"2026-12-28 01:07:15 JST","fetched_at_699":"2026-12-28 01:07:43 JST","scorer_spec":"pvp_two_axis_scorer.py (CAP/W/WJ/WPS_CAP/LAMBDA unmodified)","summary":{"s898":{"top4_pcs":947.0,"r5_10_pcs":839.7,"r11_30_pcs":702.3,"top30_pcs":762.4,"top30_dtv":87.3,"top30_egc":12127.1,"top100_pcs":629.5,"top100_dtv":80.1,"top100_egc":30243.1,"quad_a":47,"tg8_total":78,"tg7_total":55,"kills_top100_M":4401.2,"kills_20m_cnt":68,"kills_50m_cnt":28,"kills_100m_cnt":12,"kills_all_M":5314.8,"kills_all_20m_cnt":77,"kills_all_50m_cnt":29,"kills_all_100m_cnt":12,"flag_d_300m":0,"total_unique_members":675,"scored_count":499,"flags_all":{"A":343,"B":92,"C":64,"D":176}},"s699":{"top4_pcs":924.5,"r5_10_pcs":735.2,"r11_30_pcs":630.4,"top30_pcs":690.6,"top30_dtv":90.6,"top30_egc":12897.6,"top100_pcs":557.2,"top100_dtv":80.0,"top100_egc":30771.3,"quad_a":23,"tg8_total":80,"tg7_total":45,"kills_top100_M":3259.3,"kills_20m_cnt":44,"kills_50m_cnt":14,"kills_100m_cnt":5,"kills_all_M":3463.8,"kills_all_20m_cnt":45,"kills_all_50m_cnt":14,"kills_all_100m_cnt":5,"flag_d_300m":22,"total_unique_members":491,"scored_count":249,"flags_all":{"A":185,"B":52,"C":12,"D":242}}},"joiner":{"s898":{"tg8_cnt":73,"tg8_flagd":0,"tg8_egc":23858.9,"tg8_egc_est":23858.9,"tg8_pcsj":715.4,"tg7_cnt":55,"tg7_flagd":0,"tg7_egc":10317.5,"tg7_egc_est":10317.5,"tg7_pcsj":596.9,"tg87_cnt":128,"tg87_egc":34176.4,"tg87_egc_est":34176.4,"best95_egc":28921.7,"best95_egc_est":28921.7,"best95_pcsj":692.4,"vol_300p":52,"vol_200_299":64,"tg_median_phi":{"8":0.71,"7":0.662,"6":0.579,"5":0.485}},"s699":{"tg8_cnt":75,"tg8_flagd":4,"tg8_egc":25220.9,"tg8_egc_est":26488.5,"tg8_pcsj":663.4,"tg7_cnt":45,"tg7_flagd":20,"tg7_egc":4197.1,"tg7_egc_est":7428.2,"tg7_pcsj":543.7,"tg87_cnt":120,"tg87_egc":29418.0,"tg87_egc_est":33916.7,"best95_egc":27919.7,"best95_egc_est":30502.6,"best95_pcsj":648.3,"vol_300p":51,"vol_200_299":35,"tg_median_phi":{"8":0.73,"7":0.651,"6":0.553,"5":0.439}},"alliances_chart":[{"label":"#699 [SnS]","side":"699","abbr":"SnS","egc":24701.4,"est_add":3008.1,"tg8":66,"tg7":18},{"label":"#898 [MIT]","side":"898","abbr":"MIT","egc":18697.9,"est_add":0,"tg8":45,"tg7":25},{"label":"#898 [SGR]","side":"898","abbr":"SGR","egc":9493.8,"est_add":0,"tg8":18,"tg7":9},{"label":"#898 [KQW]","side":"898","abbr":"KQW","egc":4884.0,"est_add":0,"tg8":10,"tg7":8},{"label":"#699 [RAW]","side":"699","abbr":"RAW","egc":2855.2,"est_add":1490.6,"tg8":6,"tg7":15},{"label":"#699 [FTB]","side":"699","abbr":"FTB","egc":4233.9,"est_add":0,"tg8":8,"tg7":12},{"label":"#898 [pyo]","side":"898","abbr":"pyo","egc":1931.0,"est_add":0,"tg8":4,"tg7":3},{"label":"#898 [PfD]","side":"898","abbr":"PfD","egc":1141.2,"est_add":0,"tg8":1,"tg7":5}]},"kill_bands":{"s898":[12,16,40,32],"s699":[5,9,30,56]},"scatter":{"s898":[{"x":996,"y":99.7,"name":"[SGR] リョ〜〜〜朕 Joker","power_M":857.7,"tg":8,"kills_M":202.7},{"x":974,"y":98.3,"name":"[KQW] ドドド ᴷǫᵂ","power_M":764.2,"tg":8,"kills_M":48.8},{"x":909,"y":100.0,"name":"[SGR] レッサー Rakun","power_M":896.2,"tg":8,"kills_M":81.8},{"x":909,"y":96.7,"name":"[SGR] ERLİK","power_M":722.7,"tg":8,"kills_M":139.1},{"x":876,"y":93.5,"name":"[SGR] Freyd","power_M":650.1,"tg":8,"kills_M":130.4},{"x":856,"y":90.7,"name":"[pyo] たんぽぽ","power_M":601.1,"tg":8,"kills_M":51.8},{"x":855,"y":79.9,"name":"[MIT] ツ GENGAR ツ","power_M":473.0,"tg":8,"kills_M":233.9},{"x":824,"y":89.4,"name":"[MIT] YetimDöven","power_M":573.9,"tg":8,"kills_M":51.4},{"x":816,"y":78.2,"name":"[MIT] CEO","power_M":448.4,"tg":8,"kills_M":173.2},{"x":811,"y":100.0,"name":"[SGR] だりゅDaryu","power_M":812.7,"tg":8,"kills_M":123.1},{"x":789,"y":85.7,"name":"[MIT] GuyTheGreat","power_M":522.9,"tg":8,"kills_M":147.0},{"x":781,"y":92.6,"name":"[SGR] Hinata","power_M":620.5,"tg":8,"kills_M":56.0},{"x":773,"y":82.9,"name":"[MIT] Asi 007","power_M":483.0,"tg":8,"kills_M":140.4},{"x":741,"y":70.9,"name":"[MIT] Allah1Metin2","power_M":373.1,"tg":8,"kills_M":117.2},{"x":740,"y":87.7,"name":"[MIT] ༺Fayezᵏˢᵃ༻","power_M":542.2,"tg":8,"kills_M":91.7},{"x":739,"y":91.5,"name":"[pyo] ベイル","power_M":580.0,"tg":8,"kills_M":27.8},{"x":736,"y":94.6,"name":"[MIT] Battle Cat","power_M":641.5,"tg":8,"kills_M":26.8},{"x":719,"y":82.3,"name":"[MIT] Oflu","power_M":462.7,"tg":8,"kills_M":25.9},{"x":696,"y":82.1,"name":"[MIT] Mohar","power_M":460.5,"tg":8,"kills_M":53.5},{"x":681,"y":90.1,"name":"[SGR] ルーク","power_M":550.8,"tg":8,"kills_M":56.8},{"x":681,"y":86.2,"name":"[MIT] BASGANᵀᴿ","power_M":501.6,"tg":8,"kills_M":158.2},{"x":678,"y":88.1,"name":"[MIT] Uçan100lükRakı","power_M":530.9,"tg":8,"kills_M":76.0},{"x":672,"y":85.7,"name":"[MIT] メTOMRISメ","power_M":494.1,"tg":8,"kills_M":64.6},{"x":672,"y":83.6,"name":"[SGR] Elif","power_M":472.2,"tg":8,"kills_M":104.3},{"x":669,"y":87.0,"name":"[MIT] ミッキー","power_M":506.0,"tg":8,"kills_M":12.9},{"x":667,"y":79.6,"name":"[MIT] ᗩᒪᑌᑕᗩᖇᗪ","power_M":430.8,"tg":8,"kills_M":19.1},{"x":659,"y":84.7,"name":"[MIT] 乚乇Ꮆ〇乚卂丂 T͜͡c٭","power_M":479.5,"tg":8,"kills_M":27.2},{"x":655,"y":81.9,"name":"[MIT] AVAR","power_M":456.3,"tg":8,"kills_M":97.5},{"x":653,"y":81.0,"name":"[SGR] ぽんた","power_M":463.2,"tg":7,"kills_M":26.5},{"x":645,"y":74.7,"name":"[MIT] Hezakiel","power_M":380.2,"tg":8,"kills_M":42.3}],"s699":[{"x":989,"y":98.9,"name":"[SnS] JWang1","power_M":811.8,"tg":8,"kills_M":495.0},{"x":958,"y":93.6,"name":"[SnS] MAX I MILLIAN","power_M":677.0,"tg":8,"kills_M":79.1},{"x":895,"y":84.5,"name":"[SnS] ■■BayrakTar■■","power_M":524.5,"tg":8,"kills_M":308.1},{"x":856,"y":84.5,"name":"[SnS] Vovo351","power_M":515.2,"tg":8,"kills_M":173.9},{"x":798,"y":95.6,"name":"[SnS] Slippy","power_M":672.6,"tg":8,"kills_M":47.7},{"x":739,"y":98.0,"name":"[SnS] Very Melon","power_M":718.7,"tg":8,"kills_M":76.5},{"x":727,"y":91.0,"name":"[SnS] Cap 10 Wham Bam","power_M":597.5,"tg":8,"kills_M":103.2},{"x":723,"y":91.6,"name":"[RAW] ŘĄŴȚÏŞŤĪĊ ŘÿŞĽź","power_M":592.5,"tg":8,"kills_M":58.6},{"x":713,"y":99.8,"name":"[SnS] Lord CK","power_M":732.6,"tg":8,"kills_M":56.8},{"x":711,"y":87.1,"name":"[SnS] HENDRY","power_M":518.4,"tg":8,"kills_M":39.0},{"x":710,"y":88.0,"name":"[SnS] DarkKnight","power_M":540.5,"tg":8,"kills_M":20.0},{"x":707,"y":94.9,"name":"[RAW] RyzH","power_M":635.1,"tg":8,"kills_M":34.5},{"x":705,"y":87.9,"name":"[SnS] 乂DiegoLugano乂","power_M":533.0,"tg":8,"kills_M":46.2},{"x":702,"y":95.3,"name":"[SnS] Chef Topher","power_M":630.1,"tg":8,"kills_M":76.4},{"x":671,"y":90.2,"name":"[RAW] B̜̅̃̑A̭͂R̠̆̃Õ̭N","power_M":552.9,"tg":8,"kills_M":31.9},{"x":644,"y":82.5,"name":"[SnS] JustJ:/","power_M":456.8,"tg":8,"kills_M":103.0},{"x":642,"y":91.4,"name":"[SnS] ༺Arcaͥήgͣeͫl༻","power_M":563.5,"tg":8,"kills_M":39.9},{"x":641,"y":95.2,"name":"[SnS] Karl Jung","power_M":636.6,"tg":8,"kills_M":32.1},{"x":638,"y":82.7,"name":"[SnS] Fatihhh","power_M":456.0,"tg":8,"kills_M":61.4},{"x":634,"y":85.5,"name":"[SnS] kecikJB","power_M":485.2,"tg":8,"kills_M":54.9},{"x":615,"y":94.6,"name":"[SnS] ꌚꀎꋪ꒦ꀤ꒦ꂦꋪ","power_M":610.0,"tg":8,"kills_M":25.1},{"x":605,"y":93.3,"name":"[SnS] Pyreclaw","power_M":586.6,"tg":8,"kills_M":15.4},{"x":600,"y":91.1,"name":"[SnS] Oppa Kebenaran","power_M":553.0,"tg":8,"kills_M":36.4},{"x":595,"y":86.7,"name":"[SnS] comet_blue","power_M":484.0,"tg":8,"kills_M":32.3},{"x":588,"y":91.2,"name":"[SnS] Abroyal","power_M":534.0,"tg":8,"kills_M":9.3},{"x":587,"y":92.0,"name":"[SnS] Batty","power_M":559.2,"tg":8,"kills_M":10.0},{"x":585,"y":91.9,"name":"[SnS] Krombi","power_M":564.4,"tg":8,"kills_M":24.1},{"x":582,"y":90.1,"name":"[SnS] DupaMaryni","power_M":533.8,"tg":8,"kills_M":13.1},{"x":580,"y":80.1,"name":"[SnS] Mirzabey Arpazli","power_M":425.9,"tg":8,"kills_M":13.1},{"x":577,"y":90.0,"name":"[SnS] Bert","power_M":535.9,"tg":8,"kills_M":21.9}]},"radar":{"axes":["CC","MF","Col","KN","RS","FoL"],"s898_top3":[94.4,98.0,98.3,91.4,102.0,98.2],"s699_top3":[90.5,97.5,95.9,97.2,101.7,108.4],"s898_p1":[99.8,100.7,102.6,97.5,106.4,100.6],"s699_p1":[95.5,99.5,104.1,110.0,111.7,116.2],"s898_p1_name":"リョ〜〜〜朕 Joker","s699_p1_name":"JWang1"},"top10_699":[{"rank":1,"abbr":"SnS","name":"JWang1","pcs":989,"pcs_joiner":995,"nw_pcs":1000,"dtv":98.9,"power_M":811.8,"base_M":176.3,"troop_M":635.5,"egc_M":635.5,"phi":0.783,"tg":8,"stove_lv":70,"kills_M":495.0,"migrant_score":3085331,"flag":"A","quadrant":"A","cc":382,"mf":438,"col":833,"kn":352,"rs":938,"fol":395},{"rank":2,"abbr":"SnS","name":"MAX I MILLIAN","pcs":958,"pcs_joiner":953,"nw_pcs":1000,"dtv":93.6,"power_M":677.0,"base_M":173.3,"troop_M":503.7,"egc_M":503.7,"phi":0.744,"tg":8,"stove_lv":70,"kills_M":79.1,"migrant_score":2910941,"flag":"A","quadrant":"A","cc":363,"mf":432,"col":736,"kn":310,"rs":838,"fol":404},{"rank":3,"abbr":"SnS","name":"■■BayrakTar■■","pcs":895,"pcs_joiner":935,"nw_pcs":880,"dtv":84.5,"power_M":524.5,"base_M":164.1,"troop_M":360.4,"egc_M":360.4,"phi":0.687,"tg":8,"stove_lv":70,"kills_M":308.1,"migrant_score":2431278,"flag":"A","quadrant":"A","cc":341,"mf":417,"col":732,"kn":271,"rs":787,"fol":307},{"rank":4,"abbr":"SnS","name":"Vovo351","pcs":856,"pcs_joiner":903,"nw_pcs":807,"dtv":84.5,"power_M":515.2,"base_M":159.7,"troop_M":355.5,"egc_M":355.5,"phi":0.69,"tg":8,"stove_lv":70,"kills_M":173.9,"migrant_score":2217654,"flag":"A","quadrant":"A","cc":293,"mf":395,"col":705,"kn":345,"rs":773,"fol":277},{"rank":5,"abbr":"SnS","name":"Slippy","pcs":798,"pcs_joiner":893,"nw_pcs":738,"dtv":95.6,"power_M":672.6,"base_M":155.2,"troop_M":517.4,"egc_M":517.4,"phi":0.769,"tg":8,"stove_lv":70,"kills_M":47.7,"migrant_score":2014525,"flag":"A","quadrant":"A","cc":281,"mf":381,"col":703,"kn":233,"rs":753,"fol":276},{"rank":6,"abbr":"SnS","name":"Very Melon","pcs":739,"pcs_joiner":787,"nw_pcs":728,"dtv":98.0,"power_M":718.7,"base_M":154.5,"troop_M":564.2,"egc_M":564.2,"phi":0.785,"tg":8,"stove_lv":70,"kills_M":76.5,"migrant_score":1984656,"flag":"A","quadrant":"A","cc":262,"mf":358,"col":561,"kn":268,"rs":644,"fol":249},{"rank":7,"abbr":"SnS","name":"Cap 10 Wham Bam","pcs":727,"pcs_joiner":776,"nw_pcs":756,"dtv":91.0,"power_M":597.5,"base_M":156.4,"troop_M":441.1,"egc_M":441.1,"phi":0.738,"tg":8,"stove_lv":70,"kills_M":103.2,"migrant_score":2067364,"flag":"A","quadrant":"A","cc":263,"mf":336,"col":525,"kn":257,"rs":712,"fol":221},{"rank":8,"abbr":"RAW","name":"ŘĄŴȚÏŞŤĪĊ ŘÿŞĽź","pcs":723,"pcs_joiner":778,"nw_pcs":664,"dtv":91.6,"power_M":592.5,"base_M":150.1,"troop_M":442.4,"egc_M":442.4,"phi":0.747,"tg":8,"stove_lv":70,"kills_M":58.6,"migrant_score":1796022,"flag":"A","quadrant":"A","cc":254,"mf":366,"col":542,"kn":253,"rs":660,"fol":254},{"rank":9,"abbr":"SnS","name":"Lord CK","pcs":713,"pcs_joiner":785,"nw_pcs":547,"dtv":99.8,"power_M":732.6,"base_M":141.1,"troop_M":591.5,"egc_M":591.5,"phi":0.807,"tg":8,"stove_lv":70,"kills_M":56.8,"migrant_score":1453396,"flag":"A","quadrant":"A","cc":265,"mf":369,"col":556,"kn":251,"rs":638,"fol":245},{"rank":10,"abbr":"SnS","name":"HENDRY","pcs":711,"pcs_joiner":822,"nw_pcs":598,"dtv":87.1,"power_M":518.4,"base_M":145.2,"troop_M":373.2,"egc_M":373.2,"phi":0.72,"tg":8,"stove_lv":70,"kills_M":39.0,"migrant_score":1601951,"flag":"A","quadrant":"A","cc":253,"mf":347,"col":629,"kn":225,"rs":649,"fol":238}],"top10_898":[{"rank":1,"abbr":"SGR","name":"リョ〜〜〜朕 Joker","pcs":996,"pcs_joiner":1000,"nw_pcs":1000,"dtv":99.7,"power_M":857.7,"base_M":175.3,"troop_M":682.4,"egc_M":682.4,"phi":0.796,"tg":8,"stove_lv":70,"kills_M":202.7,"migrant_score":3026593,"flag":"A","quadrant":"A","cc":399,"mf":443,"col":821,"kn":312,"rs":894,"fol":342},{"rank":2,"abbr":"KQW","name":"ドドド ᴷǫᵂ","pcs":974,"pcs_joiner":978,"nw_pcs":1000,"dtv":98.3,"power_M":764.2,"base_M":171.2,"troop_M":593.0,"egc_M":593.0,"phi":0.776,"tg":8,"stove_lv":70,"kills_M":48.8,"migrant_score":2795144,"flag":"A","quadrant":"A","cc":398,"mf":448,"col":762,"kn":277,"rs":860,"fol":351},{"rank":3,"abbr":"SGR","name":"レッサー Rakun","pcs":909,"pcs_joiner":963,"nw_pcs":885,"dtv":100.0,"power_M":896.2,"base_M":164.5,"troop_M":731.7,"egc_M":731.7,"phi":0.816,"tg":8,"stove_lv":70,"kills_M":81.8,"migrant_score":2447390,"flag":"A","quadrant":"A","cc":336,"mf":403,"col":777,"kn":288,"rs":817,"fol":309},{"rank":4,"abbr":"SGR","name":"ERLİK","pcs":909,"pcs_joiner":921,"nw_pcs":942,"dtv":96.7,"power_M":722.7,"base_M":167.7,"troop_M":555.0,"egc_M":555.0,"phi":0.768,"tg":8,"stove_lv":70,"kills_M":139.1,"migrant_score":2613637,"flag":"A","quadrant":"A","cc":327,"mf":416,"col":712,"kn":304,"rs":792,"fol":333},{"rank":5,"abbr":"SGR","name":"Freyd","pcs":876,"pcs_joiner":932,"nw_pcs":840,"dtv":93.5,"power_M":650.1,"base_M":161.7,"troop_M":488.4,"egc_M":488.4,"phi":0.751,"tg":8,"stove_lv":70,"kills_M":130.4,"migrant_score":2313072,"flag":"A","quadrant":"A","cc":338,"mf":394,"col":742,"kn":277,"rs":759,"fol":285},{"rank":6,"abbr":"pyo","name":"たんぽぽ","pcs":856,"pcs_joiner":925,"nw_pcs":815,"dtv":90.7,"power_M":601.1,"base_M":160.2,"troop_M":440.9,"egc_M":440.9,"phi":0.734,"tg":8,"stove_lv":70,"kills_M":51.8,"migrant_score":2240302,"flag":"A","quadrant":"A","cc":311,"mf":362,"col":742,"kn":279,"rs":779,"fol":315},{"rank":7,"abbr":"MIT","name":"ツ GENGAR ツ","pcs":855,"pcs_joiner":928,"nw_pcs":875,"dtv":79.9,"power_M":473.0,"base_M":163.8,"troop_M":309.2,"egc_M":309.2,"phi":0.654,"tg":8,"stove_lv":70,"kills_M":233.9,"migrant_score":2416498,"flag":"A","quadrant":"A","cc":276,"mf":357,"col":762,"kn":303,"rs":782,"fol":310},{"rank":8,"abbr":"MIT","name":"YetimDöven","pcs":824,"pcs_joiner":887,"nw_pcs":764,"dtv":89.4,"power_M":573.9,"base_M":157.0,"troop_M":416.9,"egc_M":416.9,"phi":0.727,"tg":8,"stove_lv":70,"kills_M":51.4,"migrant_score":2091720,"flag":"A","quadrant":"A","cc":306,"mf":357,"col":690,"kn":298,"rs":738,"fol":259},{"rank":9,"abbr":"MIT","name":"CEO","pcs":816,"pcs_joiner":909,"nw_pcs":804,"dtv":78.2,"power_M":448.4,"base_M":159.5,"troop_M":288.9,"egc_M":288.9,"phi":0.644,"tg":8,"stove_lv":70,"kills_M":173.2,"migrant_score":2209144,"flag":"A","quadrant":"A","cc":292,"mf":376,"col":729,"kn":236,"rs":744,"fol":272},{"rank":10,"abbr":"SGR","name":"だりゅDaryu","pcs":811,"pcs_joiner":865,"nw_pcs":778,"dtv":100.0,"power_M":812.7,"base_M":157.8,"troop_M":654.9,"egc_M":654.9,"phi":0.806,"tg":8,"stove_lv":70,"kills_M":123.1,"migrant_score":2131528,"flag":"A","quadrant":"A","cc":321,"mf":379,"col":644,"kn":244,"rs":726,"fol":266}],"flag_d_699":[{"abbr":"SnS","name":"Dark Rider","power_M":502.1,"tg":8,"stove_lv":70,"kills_M":0.0,"est_egc_M":366.5},{"abbr":"SnS","name":"Chef's Toe Fur","power_M":462.3,"tg":8,"stove_lv":70,"kills_M":0.0,"est_egc_M":337.5},{"abbr":"SnS","name":"DraixPrime","power_M":426.7,"tg":7,"stove_lv":68,"kills_M":0.0,"est_egc_M":212.7},{"abbr":"SnS","name":"Michał","power_M":425.4,"tg":7,"stove_lv":66,"kills_M":0.0,"est_egc_M":212.0},{"abbr":"SnS","name":"Malouni","power_M":390.9,"tg":8,"stove_lv":70,"kills_M":0.0,"est_egc_M":285.4},{"abbr":"SnS","name":"Kris","power_M":381.1,"tg":8,"stove_lv":70,"kills_M":0.0,"est_egc_M":278.2},{"abbr":"SnS","name":"The Legend","power_M":363.6,"tg":7,"stove_lv":65,"kills_M":0.0,"est_egc_M":181.2},{"abbr":"RAW","name":"moukinhoo","power_M":363.1,"tg":7,"stove_lv":65,"kills_M":0.0,"est_egc_M":181.0},{"abbr":"SnS","name":"DAL","power_M":357.8,"tg":7,"stove_lv":65,"kills_M":0.0,"est_egc_M":178.3},{"abbr":"RAW","name":"SRHM","power_M":355.8,"tg":7,"stove_lv":65,"kills_M":0.0,"est_egc_M":177.3},{"abbr":"SnS","name":"Silent Man","power_M":346.7,"tg":7,"stove_lv":66,"kills_M":0.0,"est_egc_M":172.8},{"abbr":"RAW","name":"Stregone","power_M":344.8,"tg":6,"stove_lv":60,"kills_M":0.0,"est_egc_M":107.3},{"abbr":"SnS","name":"鷹架王","power_M":343.2,"tg":7,"stove_lv":65,"kills_M":0.0,"est_egc_M":171.1},{"abbr":"SnS","name":"CocoKing","power_M":337.6,"tg":7,"stove_lv":65,"kills_M":0.0,"est_egc_M":168.3},{"abbr":"sns","name":"Mr Rahul","power_M":335.4,"tg":6,"stove_lv":64,"kills_M":0.0,"est_egc_M":104.3},{"abbr":"RAW","name":"༒Eagles༒","power_M":330.9,"tg":7,"stove_lv":65,"kills_M":0.0,"est_egc_M":164.9},{"abbr":"RAW","name":"森上梅前","power_M":329.7,"tg":3,"stove_lv":45,"kills_M":0.0,"est_egc_M":30.1},{"abbr":"RAW","name":"Azra'il","power_M":326.4,"tg":7,"stove_lv":68,"kills_M":0.0,"est_egc_M":162.7},{"abbr":"SnS","name":"King of the hill","power_M":315.2,"tg":7,"stove_lv":65,"kills_M":0.0,"est_egc_M":157.1},{"abbr":"RAW","name":"Lord Bakes","power_M":309.8,"tg":7,"stove_lv":65,"kills_M":0.0,"est_egc_M":154.4},{"abbr":"SnS","name":"Son Goku","power_M":307.6,"tg":6,"stove_lv":61,"kills_M":0.0,"est_egc_M":95.7},{"abbr":"RAW","name":"Edsel0908","power_M":306.7,"tg":7,"stove_lv":65,"kills_M":0.0,"est_egc_M":152.9}],"flag_d_898":[]};
+const I18N = {"ja":{"title":"王城戦（KvK）事前分析｜王国 #898 vs 王国 #699","badge":"KINGDOM #898 限定作戦ブリーフィング（非公開）","hero_h1":"王城戦 戦力＆ジョイナー総量 徹底比較","hero_sub":"王国 #898（自王国） vs 王国 #699（相手王国）｜PvP 2軸評価（PCS / DTV）＋ 実戦容量・キル数分析","disclaimer":"※MightPulse 公開API（取得日時：2026-12-28 01:07:15〜01:07:43 JST・上位10同盟横断）に基づく事前分析です。API取得後の移籍・強化や未クロール（Flag D/B）の影響により変動する可能性があるため、初戦ログでの実測確認と併用してください。","nav":["サマリー","ジョイナー総量","実戦アクティブ","主砲Top10","カウンター＆編成","警戒＆作戦","用語解説"],"kpi":[{"label":"Top 4 平均PCS（主砲ピーク）","val":"947.0 vs 924.5","sub":"#898 優位（+22.5）","tone":"win"},{"label":"#5〜10 平均PCS（準主砲層）","val":"839.7 vs 735.2","sub":"#898 大差優位（+104.5）","tone":"win"},{"label":"TG8+TG7 ジョイナーEGC合計","val":"34,176.4M vs 33,916.7M","sub":"補正込で完全拮抗（質PCS_Jは #898 +52.0）","tone":"even"},{"label":"実戦キル 20M+（Top 100内）","val":"68名 vs 44名","sub":"総キル 4,401.2M vs 3,259.3M（#898圧勝）","tone":"win"}],"sec1_h":"1. 30秒サマリー：勝負の構図と勝ち筋","sec1_lead":"2026-12-28 JST実測で #898 は Top4平均PCS（947.0 vs 924.5）に加え、#5〜10平均PCSで +104.5（839.7 vs 735.2）、象限A人数で 47名 vs 23名と主砲の層と実戦キル数で圧倒しています。一方、相手 #699 は全TG8の82.5%（66名）とTop4主砲全員を [SnS] 1同盟へ集中済み。自王国の弾薬庫統合と砲台連携が勝敗の鍵になります。","sec1_points":["Top 1は互角、#2〜#10と層は #898 圧勝：#1同士（リョ〜〜〜朕 Joker 996 vs JWang1 989）は頂上決戦だが、#5〜10平均PCSは +104.5、PCS 800+ は 10名 vs 4名、象限Aは 47名 vs 23名と同時多面集結力で大差。","構造対決「3強分散型（#898）」vs「1強集中型（#699 [SnS]）」：#699 は [SnS] 1同盟に TG8 66名・Top4全員・推定EGC 27.71B を集約。現状のまま [MIT]（TG8 45名・EGC 18.70B）単体で消耗戦に入ると押し切られるリスクがある。","実戦アクティブ度は #898 が明確に優位：Top100総キル 4,401.2M vs 3,259.3M、キル20M+ 68名 vs 44名、100M+ 12名 vs 5名（全体合算 5,314.8M vs 3,463.8M）。","#699 の隠れ戦力＆未更新リスクに警戒：Flag D 300M+ 22名（TG8 4名含む・kills=0.0記録）と [SnS] Flag B 8名が存在。さらに #2 MAX I MILLIAN は PCS 958 に対し nW_pcs=1000（+42）と秘境塔未更新の潜在強化気配あり。"],"alliance_h":"主要同盟別 弾薬庫・主砲分布比較（2026-12-28 01:07 JST 初回取得）","alliance_cols":["同盟 / 所属","主砲・TG構成（TG8 / TG7）","TG7+ 実測EGC（Flag D補正加算）","特徴・戦術上の役割"],"alliance_rows":[["#898 [MIT] MYTH IN TARGET","TG8 45名 / TG7 25名（87名・33.77B）｜Top4: 821.0 / Top30: 681.5","18,697.9M（Flag D: 0）","#898最大の弾薬庫。総キル2,923.1M・象限A 30名で駐屯回転の中核"],["#898 [SGR] Stargazer","TG8 18名 / TG7 9名（77名・21.64B）｜Top4: 922.5 / Top30: 628.8","9,493.8M（Flag D: 0）","Top4主砲中3名（リョ〜〜〜朕 / レッサー / ERLİK）を擁する主砲中核"],["#898 [KQW] KQW","TG8 10名 / TG7 8名（74名・16.74B）｜Top4: 688.5 / Top30: 527.1","4,884.0M（Flag D: 0）","#2主砲 ドドド ᴷǫᵂ（PCS 974）所属。Top4合流時の必須ピース"],["#699 [SnS] ShieldandSpear","TG8 66名 / TG7 18名（96名・42.63B）｜Top4: 924.5 / Top30: 677.8","24,701.4M（+3,008.1M → 27,709.5M）","相手1強同盟。全TG8の82.5%＋Top4全員集中。Flag D 13名＆Flag B 8名潜在"],["#699 [FTB] FearTheBaddies","TG8 8名 / TG7 12名（75名・16.06B）｜Top4: 544.0 / Top30: 461.1","4,233.9M（+0.0M）","[SnS] に次ぐ第2勢力だが主砲火力は控えめ（総キル 227.5M）"],["#699 [RAW] WARHUNTERS","TG8 6名 / TG7 15名（69名・14.58B）｜Top4: 668.2 / Top30: 418.0","2,855.2M（+1,490.6M → 4,345.8M）","Flag D 300M+ 8名を抱え実測以上に厚い。砲台・横槍要員として警戒"]],"alliance_note":"※参考：#898には他に [pyo]（TG8:4/TG7:3/1,931.0M・たんぽぽ PCS 856所属）、[PfD]（TG8:1/TG7:5/1,141.2M）が存在。また未取得マップ都市200M+が無所属で計3名（#898：アルトリア 301.0M、あくび 266.8M ／ #699：아스카린나 238.2M）確認されています。","sec2_h":"2. ジョイナー「乗れる総量・実戦回転力」徹底比較","sec2_lead":"TG8環境では実戦集結容量（想定150万前後／純ジョイナー空き枠130万前後）が「15名枠」より先に埋まります。1部隊15〜20万（想定）で計算すると7〜9名のTG8で満杯になるため、勝敗は初回人数ではなく長時間消耗戦での補充回転力と兵質で決まります（※集結容量は想定値・初戦ログで要確認）。","cap_tbl_h":"表①：実戦容量換算（総容量 150万／純ジョイナー空き枠 130万想定）","cap_cols":["ジョイナー1部隊兵数","満杯必要人数","#898 TG8 (73名) 並列本数","#699 TG8 (75名) 並列本数","実戦上の意味（想定）"],"cap_rows":[["15万 兵 / 部隊（標準TG8）","9名（計10名）","8.1 本","8.3 本","5拠点（王城＋4砲台）＋同時攻撃3本をTG8だけで維持可能"],["18万 兵 / 部隊（中上位TG8）","8名（計9名）","9.1 本","9.4 本","5拠点フル駐屯＋同時攻撃4本以上が余裕で成立"],["20万 兵 / 部隊（バフ込TG8）","7名（計8名）","10.4 本","10.7 本","TG7混入ゼロの「純TG8駐屯」を維持したまま継戦可能"]],"cap_note":"結論：初回枠埋め人数は両軍ともTG8だけで十分足ります。だからこそ勝敗は「TG8兵質（PCS_J 715.4 vs 663.4）」「TG7+含めた長時間補充力」「先着4名ジョイナー英雄スキル枠の正確さ」で決まります。","ch1_title":"グラフ①：ジョイナー実効兵量 (EGC_M) 比較（Top5主砲除く）","ch2_title":"グラフ②：単一同盟別「弾薬庫キャパ（TG7+ EGC_M）」比較","jtbl_h":"表②：TG別・決戦1同盟（Best95）・兵量帯別ジョイナー比較","jtbl_cols":["区分","自王国 #898","相手 #699（実測 → Flag D補正込）","優位・差分"],"jtbl_rows":[["TG8 ジョイナー（最前線）","73名（FlagD:0） / EGC 23,858.9M（PCS_J 715.4）","75名 (FlagD:4) / 25,220.9M → 26,488.5M（PCS_J 663.4）","兵量 #699（+1,362.0M〜+2,629.6M）／ 質 #898（PCS_J +52.0）"],["TG7 ジョイナー（砲台・ローテ）","55名（FlagD:0） / EGC 10,317.5M（PCS_J 596.9）","45名 (FlagD:20) / 4,197.1M → 7,428.2M（PCS_J 543.7）","#898 優位（+10名 / +2,889.3M〜+6,120.4M）"],["TG8＋TG7 合計プール","128名 / EGC 34,176.4M","120名 (FlagD:24) / 29,418.0M → 33,916.7M","完全拮抗（補正込 #898 +259.7M）"],["決戦1同盟（Best95ジョイナー）","EGC 28,921.7M（PCS_J 692.4）","27,919.7M → 30,502.6M（PCS_J 648.3）","兵量 #699補正込 +1,580.9M ／ 質 #898（PCS_J +44.1）"],["300M+ 兵士タンク層（TG7+ スコア済）","52名（FlagD:0）","51名（＋Flag D TG8/TG7 計18名）","実測互角・Flag D込は #699 に潜在余剰"],["200–299M 主力回転層（TG7+ スコア済）","64名","35名（＋Flag D含む総数に注意）","#898 優位（TG7+スコア済計 116名 vs 86名）"]],"sec3_h":"3. 実戦アクティブ度（キル数）＆ 2軸戦力分布","sec3_lead":"#699 は TG8総数（80名 vs #898 78名）と Top30 EGC（12,897.6M vs 12,127.1M）で厚い兵量を示しますが、Top100総キル数は #898 4,401.2M 対 #699 3,259.3M、象限Aは 47名 vs 23名（約2.04倍）と実戦経験・精鋭密度で #898 が大きく上回ります。","ch3_title":"グラフ③：Top100 キル数帯別 実戦経験者数（#898 vs #699）","ch4_title":"グラフ④：PCS × DTV 2軸散布図（両王国 Top30）","sec4_h":"4. 主砲 Top 10 対決 ＆ 6塔・移民スコア乖離分析","sec4_lead":"#898 #1 リョ〜〜〜朕 Joker（PCS 996）と #699 #1 JWang1（PCS 989 / 495.0Mキル）は頂上決戦。ただし #5〜10平均PCSは #898 が +104.5（839.7 vs 735.2）と圧倒しており、多面集結と砲台制圧で大きく優位に立てます。なお #699 #2 MAX I MILLIAN（PCS 958 / nW 1000）の秘境塔未更新リスクに注意。","ch5_title":"グラフ⑤：主砲 Top3平均 ＆ #1同士 6塔達成率レーダー（%）","t699_h":"表③：相手王国 #699 主砲 Top 10（最警戒）","t898_h":"表④：自王国 #898 主砲 Top 10（比較用）","pcols":["#","同盟","プレイヤー名","PCS","DTV","総戦力","推定兵力","キル数","CC/MF/Col/KN"],"csec_h":"5. 集結カウンター理論 ＆ 理想のチーム分け（ジョイナー配置論）","csec_lead":"KvK王城戦の勝利条件は「単一同盟での占領時間（連続2.5時間即勝／5時間終了時最長）」であり、王国合算はされません（※仕様前提）。一方、自王国の別同盟が取った砲台は味方王城を攻撃せず、最大+20%の殺傷バフを与えます。この前提でカウンター理論と配置案を整理します。","ctheory_h":"5-1. 集結カウンター理論（Counter-Rally）＆ 防衛スワップ","ctheory_steps":[{"step":"STEP 1｜仕様の前提","title":"自同盟が占領中の王城には事前集結できない","desc":"本命同盟Aが王城を保持している間、相手 [SnS] 主砲陣（JWang1 / MAX I MILLIAN / BayrakTar / Vovo351）が同時集結を撃ってきても、A自身は奪還用集結を事前に立てられません（落とされてから5分ロス）。"},{"step":"STEP 2｜カウンター着弾","title":"第2同盟Bが「敵着弾の +1〜3秒後」を狙い撃つ","desc":"敵着弾時刻を T とし、別同盟Bが T+1〜3秒後に着弾するよう逆算して事前発射。敵が王城を奪った瞬間に補充前の空虚な城を即奪還し、敵の占領時間を数秒で止めます。"},{"step":"STEP 3｜誤爆防止＆スワップ","title":"無料解散は「出発前」のみ！Bの一次目標は4砲台固定","desc":"集結は出発（行軍開始）すると無料キャンセルできません。中止判断は必ず「味方カウンター出発10〜15秒前（待機中）」までに行い、誤爆保険として第2同盟Bの一次目標は誤射ゼロの4砲台制圧に固定します。"}],"split_h":"表⑤：優秀なジョイナーをどこに集めるか？（3パターン徹底比較）","split_cols":["編成案","#898 配分イメージ","メリット","デメリット・注意点","推奨度"],"split_rows":[["案1：1同盟完全集中型（安全本線）","本命1同盟（計100名）：Top 5主砲＋TG8 73名＋TG7上位 22名（残りTG7 33名は第2同盟・補給待機）","・王城の補充力＆治療ヘルプ回転が最大\n・Best95 EGC 28,921.7M（PCS_J 692.4）で [SnS] に質勝ち\n・占領時間が100%一本化され誤爆ゼロ","・事前カウンター集結が撃てない（5分ロス）\n・1同盟で王城＋4砲台の指示が混雑\n・TG7が33名枠外になる","⭕ 安全な本線（事前テストなしならコレ）"],["案2：均等2分割型（50:50）","主砲とTG8を約36〜37名ずつ2同盟へ均等配分","・2同盟で独立して動きやすい","・王城本命のTG8が半減し、[SnS]（TG8 66名＋Top4全員）に正面から押し負ける\n・占領時間が分散し敗北リスク大","❌ 非推奨（戦力＆時間の共倒れ）"],["案3：【上級推奨】非対称 7:3 2同盟連携型","① 本命同盟（王城専任・100名）：Top3〜4主砲＋TG8 48〜52名＋TG7 44〜48名\n② 第2同盟（4砲台＆限定カウンター・60〜80名）：準主砲陣（Freyd/たんぽぽ/GENGAR/CEO等）＋TG8 21〜25名＋TG7残余","・本命はTG8約50名＝純TG8駐屯＋交代＋ダブル集結を完全維持\n・第2同盟は準主砲＋TG8約22名＝誤射ゼロの4砲台制圧（1基+8%/2基+12%/3基+15%/4基+20%）と陥落確定時カウンターを独立遂行\n・TG8+TG7 計128名全員を無駄なく投入","・出発前キャンセル判断のチャット統制と、奪還後に本命へ譲り戻す統率が必須（事前演習推奨）","⭐ 統率ありなら最適解（#5〜10 +104.5優位を最大化）"]],"split_note":"【当日の運用切替基準】本命同盟の稼働TG8が35名を下回る場合や、出発前キャンセルのチャット統制に不安がある場合は、無理に2分割せず案1（1同盟完全集中）を本線にして戦うのが最も安全です。","tool":{"step3_fix_title":"無料解散は「出発前」のみ！Bの一次目標は4砲台固定","step3_fix_desc":"集結は出発（行軍開始）すると無料キャンセルできません。中止判断は必ず「味方カウンター出発10〜15秒前（待機中）」までに行い、誤爆保険として第2同盟Bの一次目標は誤射ゼロの4砲台制圧に固定します。","novc_h":"5-2. ノーVC・カウンター集結 インフォグラフィック ＆ リアルタイム計算機","novc_lead":"敵エースと味方カウンター主の「王城までの片道行軍時間」を入力するだけで、VCなしで敵着弾の +2秒後に合わせる発射タイミングを図解と数値で即算出します。","svg_title":"📊 図解：なぜ「敵の残りタイマー」を見るだけで +2秒後に着弾するのか？","svg_enemy":"敵エース集結 (5:00 + 行軍)","svg_ally":"味方カウンター (待機 → 5:00 + 行軍)","svg_wait":"待機","svg_rally":"5:00 集結","svg_march":"行軍","svg_push_lbl":"▼ 発射トリガー","svg_cancel_lbl":"出発15秒前: 解散限界","svg_hit_e":"敵着弾 T","svg_hit_a":"味方奪還","calc_title":"🧮 リアルタイム発射時刻計算機（スマホ片手対応）","lbl_me":"敵エース片道行軍 M_E（秒）","lbl_ma":"味方カウンター片道行軍 M_A（秒）","lbl_s":"狙う安全マージン S（秒）","lbl_erem":"敵の集結残り時間（任意・分:秒）","btn_utc":"現在UTCを取得","res_timer_lbl":"🎯 目視発射トリガー（時計不要）","res_utc_lbl":"🕒 UTC発射時刻（多国籍チャット用）","res_timer_fmt":"敵タイマー {timer} で5分集結を押す","res_wait_fmt":"（敵開始から {wait}秒後 ／ 着弾差 +{s}秒）","res_utc_fmt":"{push} UTC 発射 → {hit} UTC 着弾","res_ng_title":"⚠️ 距離NG：5分集結では間に合いません！","res_ng_desc":"味方の方が敵より {diff}秒遠いため、カウンター主を王城へ近づける（M_A ≤ M_E）か、行軍加速後の秒数で再計算してください。","btn_copy":"📋 チャット貼付用テキストをコピー","copied":"✅ コピーしました！","sig_title":"💬 ノーVC「3大テキスト合図」プロトコル（出発前判断・誤爆ゼロ設計）","sigs":[{"icon":"❌","code":"STOP（出発前解散）","when":"味方カウンター出発 10〜15秒前（待機中のみ）","act":"行軍開始後は無料撤退不可！本命Aが耐えそうなら必ず「出発前」に❌を打ち、Bは集結を解散して砲台へ転用。"},{"icon":"🔥","code":"GO（陥落確定時のみ）","when":"敵連打で本命Aの陥落が確実な時","act":"曖昧な局面では撃たず、陥落確実な連打時のみ発進 → 敵着弾 +2秒後に空虚な王城を即奪還！"},{"icon":"🛡️","code":"砲台固定 ＆ スワップ","when":"通常時 ＆ 奪還後","act":"第2同盟Bの一次目標は「誤射ゼロの4砲台（最大+20%殺傷）」に固定。王城奪還後は防衛英雄＆本命Aへ交代。"}],"mat_title":"表⑤-2：敵行軍(縦) × 味方行軍(横)「押すべき敵残りタイマー」早見ヒートマップ（+2秒基準）","mat_corner":"敵 M_E ＼ 味方 M_A","mat_ng":"NG (遠い)","mat_legend":"🟢 緑＝余裕で間に合う（推奨配置 M_A ≤ M_E） ／ 🔴 赤＝遠すぎて5分集結では間に合わない（要テレポート接近 or 行軍加速）","res_past_title":"⚠️ 発射時刻を通過済み（この波は間に合いません）","res_past_desc":"敵残り時間（{erem}）が発射トリガー（{timer}）を既に下回っています。無理に撃つと遅れ着弾になるため、次の敵集結波を狙ってください。"},"sec5_h":"6. 別枠リスク（未クロール Flag D / B）＆ 王城戦アクションガイド","flagd_h":"表⑥：相手 #699 未クロール 300M+（Flag D）22名 警戒リスト","flagd_lead":"採点データ未取得のためランキング外（kills=0.0記録）ですが、TG8が4名（筆頭 [SnS] Dark Rider 502.1M / Chef's Toe Fur 462.3M / Malouni 390.9M / Kris 381.1M）、TG7が14名含まれます。さらに [SnS] には Flag B 300M+ が8名（筆頭 ＰｉａＣｏｌａｄａ 648.2M）存在するため、初戦ログでの実態把握を推奨します。","flagd_cols":["同盟","プレイヤー名","総戦力","TG (火炉)","警戒度"],"action_h":"表⑦：役割別アクション＆開戦前4大チェックリスト","action_cols":["対象・フェーズ","実戦ルール・確認事項"],"action_rows":[["同盟編成（最優先）","[MIT]（TG8 45名・EGC 18.70B）の弾薬庫と [SGR]（Top4中3名）・[KQW]（#2 ドドド）の主砲陣を本命同盟へ集約（案1）、または7:3二同盟連携（案3）で [SnS] 1強に対抗する。"],["王城・主力砲台の駐屯","TG8だけで5拠点＋複数ラリーが回るため、王城・最重要砲台は「純TG8限定（TG7混入禁止）」で兵質（PCS_J 715.4 vs 663.4）を活かす。"],["先着4名スキル枠の厳守","1部隊18〜20万想定なら7〜8名で満杯になるため、先着4名の攻撃／防衛専用ジョイナー英雄を100%徹底する。"],["4砲台制圧＆多面消耗戦","相手は #5以降のPCS（#5〜10で +104.5差）と20M+キル層が落ちる。準主砲陣と厚い200–299M層で砲台を奪取し、[SnS] 上位陣を削り切る。"],["開戦前チェック① 攻守判定","準備フェーズの勝敗（侵攻側か防衛側か）を確認し、同盟領地バフ・城焼き（KE）警戒の有無を共有。"],["開戦前チェック② 時間帯シフト","相手とアクティブピークが異なる時間帯に備え、後半2〜4時間目の交代・治療ヘルプ要員を事前配置。"],["開戦前チェック③ 初戦ログ共有","APIに出ない JWang1 / MAX I MILLIAN の最新世代英雄・Widget Lv・集結容量上限、および Flag D TG8 4名の正体を初戦レポートで即確認・共有。"],["開戦前チェック④ 病院＆治療回し","野戦病院オーバーフローによる戦死（ロスト）を防ぎ、小刻み治療＋同盟ヘルプ連打で実効兵量を維持する。"]],"gloss_h":"7. 用語解説（Metrics Glossary）","gloss_items":[["PCS (0–1000)","1兵あたりの純粋戦闘密度。秘境試練6塔（護符CC 26%・英雄Col 20%・装備MF 18%・研究KN 14%・総合RS 14%・ペットFoL 8%）＋火炉中立化移民スコア12%で算出。兵隊水増しを排除。"],["DTV (0–100)","総戦力から非兵士ベース戦力を控除して推定した「出撃可能兵量×兵質」スコア。高いほど長期戦・連戦の持久力が高い。"],["EGC_M (TG8換算実効兵力)","推定兵士戦力（Troop_M）に (TG/8)² を掛けた実効値。TG8は1.0倍、TG7は0.766倍、TG6は0.563倍として兵質差を反映。"],["PCS_J (合流役スコア)","ジョイナーとして重要な英雄塔・TG・基礎密度に特化した評価値。"],["Flag D / Flag B ＆ nW_pcs","Flag Dは6塔・移民スコアとも未取得（300M+は隠れ強豪警戒）、Flag Bは6塔のみ取得（nW推定）。nW_pcs > PCS は塔未更新の潜在強化気配、nW_pcs << PCS はタワー先行・兵量型を示す。"]],"chart_labels":{"egc_cats":["TG8 ジョイナー","TG7 ジョイナー","決戦1同盟 (Best95)"],"s898":"#898 (自王国)","s699_meas":"#699 (実測)","s699_est":"#699 (Flag D補正上限)","egc_unit":"実効兵量 EGC (M)","kill_cats":["100M+ (猛者)","50–99M (主力)","20–49M (実戦)","<20M (受け身)"],"radar_axes":["CC 護符","MF 装備","Col 英雄","KN 研究","RS 総合","FoL ペット"],"r_898_3":"#898 Top3平均","r_699_3":"#699 Top3平均","risk_high":"最警戒 (TG8 380M+)","risk_mid":"警戒 (300M+)"}},"en":{"title":"KvK Castle Battle Briefing | Kingdom #898 vs #699","badge":"KINGDOM #898 INTERNAL BRIEFING (CONFIDENTIAL)","hero_h1":"KvK Combat Power & Joiner Capacity Analysis","hero_sub":"Kingdom #898 (Self) vs Kingdom #699 (Opponent) | Two-Axis PvP Scoring (PCS / DTV), Joiner Volume & Kills","disclaimer":"*Pre-battle analysis based on MightPulse public API (fetched 2026-12-28 01:07:15–01:07:43 JST, Top 10 alliances per kingdom). Rosters, upgrades, and unscored accounts (Flag D/B) may shift; verify exact caps and hero gears from the first battle report.","nav":["Summary","Joiner Volume","Combat Activity","Top 10 Leads","Counter & Split","Risks & Plan","Glossary"],"kpi":[{"label":"Top 4 Avg PCS (Rally Peak)","val":"947.0 vs 924.5","sub":"#898 Ahead (+22.5)","tone":"win"},{"label":"#5–10 Avg PCS (Sub-Leads)","val":"839.7 vs 735.2","sub":"#898 Dominant (+104.5)","tone":"win"},{"label":"TG8+TG7 Joiner EGC Pool","val":"34,176.4M vs 33,916.7M","sub":"Dead Even w/ Flag D Est. (PCS_J #898 +52.0)","tone":"even"},{"label":"Combat Kills 20M+ (Top 100)","val":"68 vs 44","sub":"Total Kills 4,401.2M vs 3,259.3M (#898)","tone":"win"}],"sec1_h":"1. 30-Second Executive Summary","sec1_lead":"As of 2026-12-28 JST, #898 leads #699 in Top 4 avg PCS (947.0 vs 924.5), crushes ranks #5–10 by +104.5 PCS (839.7 vs 735.2), and holds a 2.04x edge in Quadrant A elites (47 vs 23) and combat kills. However, #699 has already concentrated 82.5% of its TG8s (66 of 80) and all Top 4 whales into a single alliance, [SnS]. Consolidating #898's ammo depots and rally leads is decisive.","sec1_points":["#1 is a coin flip; #2–#10 & depth heavily favor #898: #1s (リョ〜〜〜朕 Joker 996 vs JWang1 989) are evenly matched, but #898 leads #5–10 avg PCS by +104.5, PCS 800+ by 10 vs 4, and Quadrant A by 47 vs 23.","Structural clash — 3-Alliance Split (#898) vs 1-Alliance Supercluster (#699 [SnS]): [SnS] holds 66 TG8s, all Top 4 leads, and 27.71B est. EGC. Fighting [SnS] with [MIT] alone (45 TG8s, 18.70B EGC) risks attrition defeat.","Battle experience strongly favors #898: Top 100 total kills are 4,401.2M vs 3,259.3M (68 vs 44 with 20M+ kills; 12 vs 5 with 100M+; overall fetched 5,314.8M vs 3,463.8M).","Watch #699 hidden troops & lag: 22 Flag D 300M+ accounts (incl. 4 TG8s, recorded as kills=0.0) and 8 [SnS] Flag B 300M+ accounts exist. Also #2 MAX I MILLIAN shows PCS 958 vs nW_pcs 1000 (+42), signaling potential unupdated tower strength."],"alliance_h":"Alliance Ammo Depot & Rally Lead Distribution (2026-12-28 01:07 JST Baseline)","alliance_cols":["Alliance / Kingdom","TG8 / TG7 & Lead Profile","TG7+ Measured EGC (+Flag D Est.)","Strategic Role & Notes"],"alliance_rows":[["#898 [MIT] MYTH IN TARGET","45 TG8 / 25 TG7 (87 mem, 33.77B) | Top4: 821.0 / Top30: 681.5","18,697.9M (Flag D: 0)","#898's largest ammo depot; 2,923.1M kills & 30 Quad-A elites"],["#898 [SGR] Stargazer","18 TG8 / 9 TG7 (77 mem, 21.64B) | Top4: 922.5 / Top30: 628.8","9,493.8M (Flag D: 0)","Rally lead core housing 3 of Top 4 (リョ〜〜〜朕 / レッサー / ERLİK)"],["#898 [KQW] KQW","10 TG8 / 8 TG7 (74 mem, 16.74B) | Top4: 688.5 / Top30: 527.1","4,884.0M (Flag D: 0)","Home of #2 lead ドドド ᴷǫᵂ (PCS 974); essential for Top-4 merger"],["#699 [SnS] ShieldandSpear","66 TG8 / 18 TG7 (96 mem, 42.63B) | Top4: 924.5 / Top30: 677.8","24,701.4M (+3,008.1M → 27,709.5M)","Opponent juggernaut: 82.5% of TG8s + all Top 4 + 13 Flag D & 8 Flag B 300M+"],["#699 [FTB] FearTheBaddies","8 TG8 / 12 TG7 (75 mem, 16.06B) | Top4: 544.0 / Top30: 461.1","4,233.9M (+0.0M)","#2 alliance in #699, modest rally lead power (227.5M kills)"],["#699 [RAW] WARHUNTERS","6 TG8 / 15 TG7 (69 mem, 14.58B) | Top4: 668.2 / Top30: 418.0","2,855.2M (+1,490.6M → 4,345.8M)","Carries 8 Flag D 300M+ accounts; watch for turret/flank interference"]],"alliance_note":"*Also noted: #898 has [pyo] (4 TG8 / 3 TG7 / 1,931.0M, incl. たんぽぽ PCS 856) and [PfD] (1 TG8 / 5 TG7 / 1,141.2M). Three unallied 200M+ cities on map were outside Top-10 alliances (#898: アルトリア 301.0M, あくび 266.8M; #699: 아스카린나 238.2M).","sec2_h":"2. Joiner Troop Volume & Real-Battle Capacity","sec2_lead":"At TG8, assumed real-battle rally capacity (~1.50M total / ~1.30M open joiner space with tech & buffs) fills before the 15-slot cap. At assumed 150k–200k per march, 7–9 TG8 joiners fill a rally, making troop quality and multi-hour refill depth decisive (*verify exact cap in first report).","cap_tbl_h":"Table 1: Real-Battle Fill Math (Assumed 1.50M Total Cap / 1.30M Joiner Space)","cap_cols":["Joiner March Size","Joiners to Fill","#898 TG8 (73) Parallel","#699 TG8 (75) Parallel","Tactical Takeaway (Assumed)"],"cap_rows":[["150k / march (Standard TG8)","9 joiners (10 total)","8.1 full","8.3 full","5 structures + 3 simultaneous rallies on pure TG8"],["180k / march (Mid-High TG8)","8 joiners (9 total)","9.1 full","9.4 full","5 full garrisons + 4+ simultaneous attack rallies"],["200k / march (Buffed TG8)","7 joiners (8 total)","10.4 full","10.7 full","Pure-TG8 garrison (zero TG7 dilution) sustainable"]],"cap_note":"Takeaway: Initial fill headcount is ample on both sides. Victory hinges on TG8 quality (PCS_J 715.4 vs 663.4), TG7+ refill endurance, and strict discipline on the first 4 joiner hero skill slots.","ch1_title":"Chart 1: Joiner Effective Troop Volume (EGC_M, excl. Top 5 Leads)","ch2_title":"Chart 2: Single-Alliance Ammo Depot (TG7+ EGC_M)","jtbl_h":"Table 2: Joiner Capacity by TG Tier, Best-95 War Alliance & Volume Band","jtbl_cols":["Category","#898 (Self)","#699 (Measured → w/ Flag D Est.)","Advantage"],"jtbl_rows":[["TG8 Joiners (Frontline)","73 (FlagD:0) / EGC 23,858.9M (PCS_J 715.4)","75 (FlagD:4) / 25,220.9M → 26,488.5M (PCS_J 663.4)","Volume #699 (+1,362–+2,630M) | Quality #898 (PCS_J +52.0)"],["TG7 Joiners (Turrets/Rot.)","55 (FlagD:0) / EGC 10,317.5M (PCS_J 596.9)","45 (FlagD:20) / 4,197.1M → 7,428.2M (PCS_J 543.7)","#898 Ahead (+10 / +2,889M to +6,120M)"],["TG8+TG7 Total Pool","128 / EGC 34,176.4M","120 (FlagD:24) / 29,418.0M → 33,916.7M","Dead Even (#898 +259.7M w/ Est.)"],["Best-95 War Alliance","EGC 28,921.7M (PCS_J 692.4)","27,919.7M → 30,502.6M (PCS_J 648.3)","Vol #699 est. +1,580.9M | Quality #898 (PCS_J +44.1)"],["300M+ Heavy Tanks (TG7+ Scored)","52 players (FlagD:0)","51 (+18 TG8/TG7 in Flag D)","Even measured; #699 holds hidden reserve"],["200–299M Core Rotators (TG7+ Scored)","64 players","35 (+unscored Flag D)","#898 Ahead (116 vs 86 scored TG7+ 200M+)"]],"sec3_h":"3. Real Combat Activity (Kills) & Two-Axis Distribution","sec3_lead":"While #699 matches #898 in TG8 count (80 vs 78) and edges Top 30 EGC (12,897.6M vs 12,127.1M), #898 dominates Top 100 kills (4,401.2M vs 3,259.3M) and Quadrant A elites (47 vs 23, 2.04x), proving far deeper war-tested activity.","ch3_title":"Chart 3: Top 100 Kill-Tier Distribution (#898 vs #699)","ch4_title":"Chart 4: PCS vs DTV Scatter Plot (Top 30 Both Kingdoms)","sec4_h":"4. Top 10 Rally Leads & Tower / Migrant Score Divergence","sec4_lead":"The #1 clash (リョ〜〜〜朕 Joker 996 vs JWang1 989 / 495.0M kills) is razor-close, but #898 crushes ranks #5–10 by +104.5 avg PCS (839.7 vs 735.2), giving us a decisive edge in multi-rally pressure and turret control. Watch #699 #2 MAX I MILLIAN (PCS 958 vs nW_pcs 1000).","ch5_title":"Chart 5: 6-Tower Completion Radar — Top 3 Avg & #1 Duel (%)","t699_h":"Table 3: Opponent #699 Top 10 Leads (Priority Targets)","t898_h":"Table 4: Self #898 Top 10 Leads (Comparison)","pcols":["#","Tag","Player","PCS","DTV","Power","Est. Troop","Kills","CC/MF/Col/KN"],"csec_h":"5. Counter-Rally Theory & Optimal Team Split (Joiner Allocation)","csec_lead":"KvK Castle Battle is won strictly by a SINGLE alliance's occupation time (2.5h continuous instant win or highest total at 5h—kingdom times do NOT pool). Meanwhile, turrets held by a friendly sister alliance do not fire on your castle and grant up to +20% Lethality. Here is the optimal blueprint.","ctheory_h":"5-1. Counter-Rally Timing & Garrison Swap Protocol","ctheory_steps":[{"step":"STEP 1 | Core Mechanic","title":"Cannot Pre-Rally Your Own Held Castle","desc":"While Main Alliance A holds the Castle, it cannot pre-launch a counter-rally against [SnS]'s incoming multi-rallies (JWang1 / MAX I MILLIAN / BayrakTar / Vovo351), losing 5+ minutes if knocked out."},{"step":"STEP 2 | Counter Window","title":"Sister Alliance B Lands at T + 1–3 Seconds","desc":"Calculate enemy impact time T and launch Alliance B's rally to land 1–3 seconds after T. If A falls, B instantly wipes the unreinforced enemy garrison, capping enemy hold time to seconds."},{"step":"STEP 3 | Zero Friendly Fire","title":"Free Cancel Only BEFORE Departure! Lock Sub B on 4 Turrets","desc":"Once a rally departs (marching), it cannot be freely canceled. Make the STOP decision 10–15s BEFORE counter departure (while waiting). As friendly-fire insurance, keep Sub B's primary target locked on the 4 zero-friendly-fire turrets."}],"split_h":"Table 5: Where Should Elite Joiners Go? (3 Allocation Models)","split_cols":["Model","#898 Roster Split","Pros","Cons / Risks","Verdict"],"split_rows":[["Model 1: Single-Alliance All-In (Safe Default)","1 Main Alliance (100): Top 5 leads + 73 TG8s + top 22 TG7s (33 TG7s in sub/reserve)","• Max garrison refill & heal-help speed\n• Best-95 EGC 28,921.7M (PCS_J 692.4) outqualifies [SnS]\n• 100% unified timer, zero friendly fire","• Cannot pre-launch counter-rallies (5-min loss)\n• Command congestion across 5 structures\n• 33 TG7s outside main","⭕ Safest Default (without pre-drilled coordination)"],["Model 2: 50:50 Even Split","Split leads and ~36–37 TG8s evenly across two alliances","• Two independent squads","• Main Castle TG8 pool halved—overwhelmed by [SnS] (66 TG8s + Top 4)\n• Occupation time splits and fails to pool","❌ Do Not Use (loses both power & timer)"],["Model 3: [Advanced] 70:30 Dual-Alliance","① Main Alliance (Castle, 100): Top 3–4 leads + 48–52 TG8s + 44–48 TG7s\n② Sub Alliance (4 Turrets & Selective Counter, 60–80): Sub-leads (Freyd/たんぽぽ/GENGAR/CEO) + 21–25 TG8s + rem. TG7s","• Main holds ~50 TG8s for pure-TG8 defense & double rallies\n• Sub deploys sub-leads + ~22 TG8s on zero-friendly-fire turrets (+8%/+12%/+15%/+20% Lethality) & selective counters\n• Uses all 128 TG8+TG7 players","• Requires disciplined pre-launch chat STOP control and handing the Castle back to Main after flips","⭐ Optimal if Drilled (maximizes #5–10 +104.5 edge)"]],"split_note":"[Matchday Fallback] If Main's live online TG8 count drops below 35 or pre-launch chat coordination isn't drilled, default immediately to Model 1 (Single-Alliance All-In).","tool":{"step3_fix_title":"Free Cancel Only BEFORE Departure! Lock Sub B on 4 Turrets","step3_fix_desc":"Once a rally departs (marching), it cannot be freely canceled. Make the STOP decision 10–15s BEFORE counter departure (while waiting). As friendly-fire insurance, keep Sub B's primary target locked on the 4 zero-friendly-fire turrets.","novc_h":"5-2. No-VC Counter-Rally Infographic & Live Timing Calculator","novc_lead":"Enter the enemy whale's and your counter-lead's one-way march time to the Castle to visualize and calculate the exact +2s counter launch trigger—zero voice chat required.","svg_title":"📊 Visual Timeline: How Watching the Enemy Timer Lands Exactly +2s Later","svg_enemy":"Enemy Whale Rally (5:00 + March)","svg_ally":"Ally Counter (Wait → 5:00 + March)","svg_wait":"Wait","svg_rally":"5:00 Rally","svg_march":"March","svg_push_lbl":"▼ Push Trigger","svg_cancel_lbl":"-15s Pre-Launch: Stop Limit","svg_hit_e":"Enemy Hit T","svg_hit_a":"Ally Flip","calc_title":"🧮 Live Launch-Time Calculator (Mobile-Friendly)","lbl_me":"Enemy Lead March M_E (sec)","lbl_ma":"Ally Counter March M_A (sec)","lbl_s":"Safety Margin S (sec)","lbl_erem":"Enemy Rally Timer Left (optional mm:ss)","btn_utc":"Sync Current UTC","res_timer_lbl":"🎯 Visual Timer Trigger (No Clock Needed)","res_utc_lbl":"🕒 Exact UTC Push Time (For Global Chat)","res_timer_fmt":"Push 5m Rally at Enemy Timer {timer}","res_wait_fmt":"(Wait {wait}s after enemy starts | Impact +{s}s)","res_utc_fmt":"Push {push} UTC → Hit {hit} UTC","res_ng_title":"⚠️ TOO FAR: Cannot Reach with 5m Rally!","res_ng_desc":"Ally is {diff}s farther than enemy. Port closer to Castle (M_A ≤ M_E) or recalculate using speed-up march time.","btn_copy":"📋 Copy Ready-to-Paste Chat Command","copied":"✅ Copied!","sig_title":"💬 No-VC 3-Signal Protocol (Pre-Launch Decision, Zero Friendly Fire)","sigs":[{"icon":"❌","code":"STOP (Pre-Launch Disband)","when":"10–15s BEFORE Counter Departs (Waiting Only)","act":"No free cancel once marching! If Main A will hold, post '❌' BEFORE departure so Sub B disbands and shifts to turrets."},{"icon":"🔥","code":"GO (Certain Flip Only)","when":"When Enemy Multi-Rally Guarantees Main A Falls","act":"Skip ambiguous hits; launch only when Main A is certain to fall, flipping the empty Castle at T+2s."},{"icon":"🛡️","code":"Turret Lock & Swap","when":"Default & Post-Flip","act":"Lock Sub B primarily on the 4 turrets (zero friendly fire, up to +20% Lethality). After any flip, transition smoothly to defense heroes & Main A."}],"mat_title":"Table 5-2: Enemy March (Rows) × Ally March (Cols) Visual Timer Heatmap (+2s Margin)","mat_corner":"Enemy M_E \\ Ally M_A","mat_ng":"NG (Far)","mat_legend":"🟢 Green = Safe & Ready (M_A ≤ M_E) | 🔴 Red = Too Far for 5m Counter (Port closer or use march speedup)","res_past_title":"⚠️ LAUNCH WINDOW PASSED (Skip This Wave)","res_past_desc":"Enemy timer ({erem}) is already below the launch trigger ({timer}). Launching now will land late—wait for the next enemy rally wave."},"sec5_h":"6. Unscored Risk (Flag D / B) & Castle Battle Action Plan","flagd_h":"Table 6: Opponent #699 Unscored 300M+ (Flag D, 22 Players) Watchlist","flagd_lead":"Excluded from PCS ranking (kills=0.0 in API), but includes 4 TG8s ([SnS] Dark Rider 502.1M / Chef's Toe Fur 462.3M / Malouni 390.9M / Kris 381.1M) and 14 TG7s. [SnS] also holds 8 Flag B 300M+ accounts (led by ＰｉａＣｏｌａｄａ 648.2M). Verify them via first-clash logs.","flagd_cols":["Tag","Player","Power","TG (Stove)","Risk Level"],"action_h":"Table 7: Role Assignments & Pre-Battle 4-Point Checklist","action_cols":["Role / Check","Actionable Rule"],"action_rows":[["Alliance Consolidation","Combine [MIT]'s ammo depot (45 TG8s, 18.70B EGC) with top leads from [SGR]/[KQW] into Main (Model 1) or execute a drilled 70:30 split (Model 3) against [SnS]."],["Pure-TG8 Garrison Rule","Keep the Castle and key turrets 100% TG8 (no TG7 dilution) to leverage our +52.0 TG8 PCS_J lead (715.4 vs 663.4)."],["First-4 Hero Slot Discipline","With only 7–8 joiners filling a rally, the first 4 joiner heroes (Attack vs Defense) must be 100% error-free."],["4-Turret Attrition Plan","Exploit #898's +104.5 PCS lead at ranks #5–10 and deeper 20M+ kill veterans to hold turrets and bleed [SnS] dry."],["Check 1: Prep Winner","Confirm Attack vs Defense side after Prep Phase and share territory buff / city-burn (KE) posture."],["Check 2: Time-Zone Shifts","Prepare hours 2–4 shift coverage and continuous heal-help clicks for opposing peak hours."],["Check 3: First Clash Log","Verify JWang1 / MAX I MILLIAN's latest heroes, Widget Lv, exact rally cap, and Flag D TG8s in the very first report."],["Check 4: Infirmary Safety","Prevent infirmary overflow deaths via batch healing and continuous alliance help clicks."]],"gloss_h":"7. Metrics Glossary","gloss_items":[["PCS (0–1000)","Pure Combat Quality Score per troop from 6 Mystic Trial towers (CC 26%, Col 20%, MF 18%, KN 14%, RS 14%, FoL 8%) + 12% stove-neutralized migrant score."],["DTV (0–100)","Deployable Troop Volume score separating troop mass & TG quality from permanent base power."],["EGC_M","TG8-equivalent effective troop power: Troop_M × (TG/8)² (TG8=1.0, TG7=0.766, TG6=0.563)."],["PCS_J","Joiner-focused quality score emphasizing hero tower, TG tier, and core density."],["Flag D / B & nW_pcs","Flag D lacks both tower & migrant API data (300M+ tracked as hidden risk); Flag B lacks migrant score. nW_pcs > PCS flags unupdated towers, while nW_pcs << PCS signals troop-heavy towers."]],"chart_labels":{"egc_cats":["TG8 Joiners","TG7 Joiners","Best-95 Alliance"],"s898":"#898 (Self)","s699_meas":"#699 (Measured)","s699_est":"#699 (w/ Flag D Est.)","egc_unit":"Effective EGC (M)","kill_cats":["100M+ (Vet)","50–99M (Core)","20–49M (Active)","<20M (Passive)"],"radar_axes":["CC Charm","MF Gear","Col Hero","KN Tech","RS Spire","FoL Pet"],"r_898_3":"#898 Top 3 Avg","r_699_3":"#699 Top 3 Avg","risk_high":"High Risk (TG8 380M+)","risk_mid":"Watch (300M+)"}},"ar":{"title":"تقرير ما قبل معركة القلعة (KvK) | المملكة #898 ضد #699","badge":"مذكرة عمليات داخلية لمملكة #898 (سري)","hero_h1":"مقارنة شاملة للقوة القتالية وسعة المنضمين","hero_sub":"المملكة #898 (مملكتنا) ضد المملكة #699 (الخصم) | التقييم ثنائي المحاور (PCS / DTV) وسعة المنضمين والقتلى","disclaimer":"*تحليل مسبق مبني على بيانات MightPulse API العامة (تاريخ الجلب: 2026-12-28 01:07:15–01:07:43 JST، لأعلى 10 تحالفات في كل مملكة). قد تتغير التشكيلات والانتقالات والحسابات غير المفحوصة (Flag D/B)، لذا يُنصح بالتحقق من أول تقرير اشتباك.","nav":["الملخص","سعة المنضمين","النشاط القتالي","أفضل 10 قادة","الهجوم المضاد والتوزيع","المخاطر والخطة","المصطلحات"],"kpi":[{"label":"متوسط PCS لأفضل 4 (ذروة الحشد)","val":"947.0 vs 924.5","sub":"تفوق #898 (+22.5)","tone":"win"},{"label":"متوسط PCS للمراكز #5–10 (القادة المساندون)","val":"839.7 vs 735.2","sub":"تفوق كاسح لمملكة #898 (+104.5)","tone":"win"},{"label":"إجمالي EGC للمنضمين TG8+TG7","val":"34,176.4M vs 33,916.7M","sub":"تكافؤ تام مع تقدير Flag D (جودة PCS_J #898 +52.0)","tone":"even"},{"label":"القتلى القتاليون +20M (أفضل 100)","val":"68 vs 44","sub":"إجمالي القتلى 4,401.2M مقابل 3,259.3M (#898)","tone":"win"}],"sec1_h":"1. ملخص 30 ثانية: خريطة المعركة ومفاتيح الفوز","sec1_lead":"وفق بيانات 2026-12-28 JST، تتفوق #898 في قمة الحشد Top 4 (947.0 مقابل 924.5)، وتسحق المراكز #5–10 بفارق +104.5 نقطة PCS (839.7 مقابل 735.2)، وتضاعف نخبة الربع A (47 مقابل 23). في المقابل، جمعت #699 نسبة 82.5% من TG8 (66 لاعبًا) وجميع قادة Top 4 داخل تحالف واحد هو [SnS]. دمج مخازن الجنود في #898 هو شرط الحسم.","sec1_points":["القمة متكافئة، لكن الصف الثاني والعمق لصالح #898 بقوة: مواجهة #1 (リョ〜〜〜朕 Joker 996 ضد JWang1 989) متكافئة، لكن #898 تتقدم بـ +104.5 في #5–10، و10 مقابل 4 فوق PCS 800، و47 مقابل 23 في الربع A.","صراع البنية — تشتت 3 تحالفات (#898) مقابل تكتل واحد (#699 [SnS]): يضم [SnS] 66 لاعب TG8 وكل Top 4 بقدرة EGC تقديرية 27.71B. خوض حرب استنزاف بتحالف [MIT] وحده (45 TG8 / 18.70B) يمثل خطر خسارة.","الخبرة القتالية الحقيقية لصالح #898: إجمالي قتلى Top 100 هو 4,401.2M مقابل 3,259.3M (68 مقابل 44 فوق 20M، و12 مقابل 5 فوق 100M؛ وبإجمالي جميع المجلوبين 5,314.8M مقابل 3,463.8M).","مراقبة القوة الخفية وتأخر التحديث لدى #699: يوجد 22 حساب Flag D فوق 300M (منهم 4 TG8 مسجلين بـ kills=0.0) و8 حسابات Flag B فوق 300M في [SnS]. كما يظهر MAX I MILLIAN (PCS 958 مقابل nW_pcs 1000، فارق +42) احتمال ترقيات غير محدثة في الأبراج."],"alliance_h":"توزيع مخازن الجنود وقادة الحشد حسب التحالف (رصد 2026-12-28 01:07 JST)","alliance_cols":["التحالف / المملكة","توزيع TG8 / TG7 وقادة الحشد","قوة EGC المقاسة TG7+ (+تقدير Flag D)","الدور التكتيكي والملاحظات"],"alliance_rows":[["#898 [MIT] MYTH IN TARGET","45 TG8 / 25 TG7 (87 عضوًا، 33.77B) | Top4: 821.0 / Top30: 681.5","18,697.9M (Flag D: 0)","أكبر مخزن جنود في #898؛ 2,923.1M قتلى و30 لاعبًا في الربع A"],["#898 [SGR] Stargazer","18 TG8 / 9 TG7 (77 عضوًا، 21.64B) | Top4: 922.5 / Top30: 628.8","9,493.8M (Flag D: 0)","نواة الحشد الهجومي وتضم 3 من أفضل 4 قادة (リョ〜〜〜朕 / レッサー / ERLİK)"],["#898 [KQW] KQW","10 TG8 / 8 TG7 (74 عضوًا، 16.74B) | Top4: 688.5 / Top30: 527.1","4,884.0M (Flag D: 0)","يضم القائد رقم #2 ドドド ᴷǫᵂ (PCS 974)؛ عنصر أساسي عند الاندماج"],["#699 [SnS] ShieldandSpear","66 TG8 / 18 TG7 (96 عضوًا، 42.63B) | Top4: 924.5 / Top30: 677.8","24,701.4M (+3,008.1M → 27,709.5M)","التحالف الأوحد للخصم: 82.5% من TG8 + جميع Top 4 + 13 Flag D و8 Flag B فوق 300M"],["#699 [FTB] FearTheBaddies","8 TG8 / 12 TG7 (75 عضوًا، 16.06B) | Top4: 544.0 / Top30: 461.1","4,233.9M (+0.0M)","القوة الثانية في #699 لكن بقدرة قادة متواضعة (227.5M قتلى)"],["#699 [RAW] WARHUNTERS","6 TG8 / 15 TG7 (69 عضوًا، 14.58B) | Top4: 668.2 / Top30: 418.0","2,855.2M (+1,490.6M → 4,345.8M)","يضم 8 حسابات Flag D فوق 300M؛ يجب الحذر من إزعاجه على الأبراج"]],"alliance_note":"*ملاحظة: يضم #898 أيضًا [pyo] (4 TG8 / 3 TG7 / 1,931.0M ومنهم たんぽぽ PCS 856) و[PfD] (1 TG8 / 5 TG7 / 1,141.2M). كما رُصدت 3 مدن مستقلة فوق 200M خارج أعلى 10 تحالفات (#898: アルトリア 301.0M، あくび 266.8M؛ #699: 아스카린나 238.2M).","sec2_h":"2. مقارنة سعة المنضمين والقدرة على التدوير الفعلي","sec2_lead":"في بيئة TG8، تمتلئ سعة الحشد الفعلية (افتراض ~1.50M إجمالي / ~1.30M متاح للمنضمين) قبل امتلاء خانات الـ15 لاعبًا. بحجم مسيرة افتراضي 150k–200k، يكفي 7–9 لاعبي TG8 لملء الحشد؛ لذا يُحسم القتال بجودة الجنود والقدرة على التعويض المستمر (*يُتحقق من السعة الدقيقة في أول تقرير).","cap_tbl_h":"جدول 1: حساب السعة الفعلية (افتراض سعة 1.50M / مساحة منضمين 1.30M)","cap_cols":["حجم مسيرة المنضم","العدد المطلوب للملء","توازي #898 TG8 (73)","توازي #699 TG8 (75)","الأثر الميداني (تقديري)"],"cap_rows":[["150k / مسيرة (TG8 قياسي)","9 منضمين (إجمالي 10)","8.1 حشود","8.3 حشود","تغطية 5 نقاط + 3 حشود هجومية بجنود TG8 فقط"],["180k / مسيرة (TG8 متوسط-عالي)","8 منضمين (إجمالي 9)","9.1 حشود","9.4 حشود","حاميات كاملة للـ5 نقاط + 4 حشود هجومية بسهولة"],["200k / مسيرة (TG8 معزز)","7 منضمين (إجمالي 8)","10.4 حشود","10.7 حشود","حامية TG8 نقية 100% دون أي خلط مع TG7"]],"cap_note":"الخلاصة: العدد الأولي لملء الحشود متوافر لدى الطرفين. الحسم يعتمد على جودة TG8 (PCS_J 715.4 مقابل 663.4)، وعمق مخزون TG7+، والالتزام الصارم بأول 4 خانات لمهارات الأبطال.","ch1_title":"رسم 1: مقارنة القوة الفعلية للمنضمين EGC_M (باستثناء أفضل 5 قادة)","ch2_title":"رسم 2: سعة مخزن الذخيرة لكل تحالف منفرد (TG7+ EGC_M)","jtbl_h":"جدول 2: مقارنة المنضمين حسب فئة TG، تحالف Best-95، وشرائح القوة","jtbl_cols":["الفئة","مملكتنا #898","الخصم #699 (المقاس ← مع تقدير Flag D)","الأفضلية والفارق"],"jtbl_rows":[["منضمو TG8 (الصف الأمامي)","73 (FlagD:0) / EGC 23,858.9M (PCS_J 715.4)","75 (FlagD:4) / 25,220.9M ← 26,488.5M (PCS_J 663.4)","الكمية #699 (+1,362–+2,630M) | الجودة #898 (PCS_J +52.0)"],["منضمو TG7 (الأبراج والتدوير)","55 (FlagD:0) / EGC 10,317.5M (PCS_J 596.9)","45 (FlagD:20) / 4,197.1M ← 7,428.2M (PCS_J 543.7)","تفوق #898 (+10 / +2,889M إلى +6,120M)"],["إجمالي TG8+TG7","128 / EGC 34,176.4M","120 (FlagD:24) / 29,418.0M ← 33,916.7M","تكافؤ تام (#898 +259.7M مع التقدير)"],["أفضل تحالف حسم (Best-95)","EGC 28,921.7M (PCS_J 692.4)","27,919.7M ← 30,502.6M (PCS_J 648.3)","الكمية #699 +1,580.9M | الجودة #898 (PCS_J +44.1)"],["فئة +300M (TG7+ المقاسة)","52 لاعبًا (FlagD:0)","51 (+18 TG8/TG7 في Flag D)","تكافؤ مقاس؛ لدى #699 احتياط مخفي"],["فئة التدوير 200–299M (TG7+ المقاسة)","64 لاعبًا","35 (+حسابات Flag D)","تفوق #898 (إجمالي 116 مقابل 86 لاعبًا مقاسًا)"]],"sec3_h":"3. النشاط القتالي الفعلي (القتلى) والتوزيع ثنائي المحاور","sec3_lead":"يتعادل #699 في عدد TG8 (80 مقابل 78) ويتقدم قليلًا في Top 30 EGC (12,897.6M مقابل 12,127.1M)، لكن #898 تتسيد إجمالي قتلى Top 100 (4,401.2M مقابل 3,259.3M) ونخبة الربع A (47 مقابل 23، أي ضعفين)، ما يعكس تفوقًا واضحًا في الخبرة القتالية.","ch3_title":"رسم 3: توزيع شرائح القتلى في أفضل 100 (#898 ضد #699)","ch4_title":"رسم 4: مخطط الانتشار PCS × DTV (أفضل 30 في المملكتين)","sec4_h":"4. مواجهة أفضل 10 قادة حشد وتباين الأبراج ونقاط الهجرة","sec4_lead":"الصدام الأول (リョ〜〜〜朕 Joker 996 ضد JWang1 989 / 495.0M قتلى) متقارب جدًا، لكن #898 تتفوق في المراكز #5–10 بفارق +104.5 نقطة PCS (839.7 مقابل 735.2)، مما يمنحنا أفضلية حاسمة في الحشود المتزامنة والأبراج. تنبيه خاص لـ MAX I MILLIAN (PCS 958 مقابل nW_pcs 1000).","ch5_title":"رسم 5: رادار إتمام الأبراج الستة — متوسط Top 3 ومواجهة #1 (%)","t699_h":"جدول 3: أفضل 10 قادة لدى الخصم #699 (أهداف الأولوية)","t898_h":"جدول 4: أفضل 10 قادة لدى مملكتنا #898 (للمقارنة)","pcols":["#","التحالف","اللاعب","PCS","DTV","القوة","قوة الجنود","القتلى","CC/MF/Col/KN"],"csec_h":"5. نظرية الحشد المضاد وتوزيع الفرق الأمثل","csec_lead":"يُحسم الفوز في معركة القلعة بمدة سيطرة تحالف واحد فقط (2.5 ساعة متواصلة أو الأطول خلال 5 ساعات — لا تُجمع أوقات المملكة). في المقابل، الأبراج التي يسيطر عليها تحالف حليف لا تقصف قلعتنا وتمنح حتى +20% فتك. بناءً على ذلك نعرض خطة التوزيع والحشد المضاد.","ctheory_h":"5-1. توقيت الحشد المضاد وبروتوكول تبديل الحامية","ctheory_steps":[{"step":"الخطوة 1 | قاعدة اللعبة","title":"لا يمكنك إطلاق حشد مسبق على قلعتك المحتلة","desc":"أثناء سيطرة التحالف الرئيسي A على القلعة، لا يمكنه تجهيز حشد استرداد مسبق ضد حشود [SnS] المتزامنة (JWang1 / MAX I MILLIAN / BayrakTar / Vovo351)، مما يضيع 5+ دقائق عند السقوط."},{"step":"الخطوة 2 | نافذة الارتداد","title":"التحالف المساند B يصيب القلعة بعد العدو بـ +1 إلى 3 ثوانٍ","desc":"احسب وقت وصول العدو T وأطلق حشد التحالف B ليصل عند T + 1–3 ثوانٍ. إذا سقط A، يمسح B حامية العدو الفارغة فورًا ويوقف عداده في ثوانٍ."},{"step":"الخطوة 3 | منع النيران الصديقة","title":"الإلغاء المجاني قبل الانطلاق فقط! ثبّت B على الأبراج الـ4","desc":"بعد بدء المسيرة لا يمكن الإلغاء مجانًا. يجب اتخاذ قرار الإيقاف STOP قبل الانطلاق بـ 10–15 ثانية أثناء الانتظار، وتثبيت هدف B الأساسي على الأبراج الأربعة كضمان."}],"split_h":"جدول 5: أين نوزع المنضمين النخبة؟ (مقارنة 3 خطط)","split_cols":["الخطة","توزيع قائمة #898","المزايا","العيوب والمخاطر","التوصية"],"split_rows":[["الخطة 1: تكتل كامل في تحالف واحد (الأساس الآمن)","التحالف الرئيسي (100): أعلى 5 قادة + 73 TG8 + أعلى 22 TG7 (والبقية احتياط)","• أقصى سرعة تعزيز وعلاج\n• Best-95 EGC 28,921.7M (PCS_J 692.4) يتفوق جودةً على [SnS]\n• توحيد مؤقت السيطرة 100% بلا نيران صديقة","• لا يمكن إطلاق حشد مضاد مسبق (خسارة 5 دقائق)\n• ضغط قيادي على 5 نقاط\n• بقاء 33 TG7 خارج الرئيسي","⭕ الخيار الآمن (بدون تدريب مسبق)"],["الخطة 2: تقسيم متساوٍ 50:50","توزيع القادة ونحو 36–37 TG8 بالتساوي على تحالفين","• تحرك فريقين باستقلال","• تقلص TG8 في القلعة للنصف أمام [SnS] (66 TG8 + Top 4)\n• تشتت وقت السيطرة وخطر الخسارة","❌ غير موصى به (تشتيت القوة والوقت)"],["الخطة 3: [متقدم] تقسيم غير متماثل 70:30","① الرئيسي (القلعة، 100): أفضل 3–4 قادة + 48–52 TG8 + 44–48 TG7\n② المساند (الأبراج الـ4 والمضاد، 60–80): القادة المساندون (Freyd/たんぽぽ/GENGAR/CEO) + 21–25 TG8 + بقية TG7","• الرئيسي يمتلك ~50 TG8 لحامية نقية وحشود مزدوجة\n• المساند يسيطر على الأبراج (+8%/+12%/+15%/+20% فتك) وينفذ المضاد عند التأكد\n• استثمار كامل لـ128 لاعب TG8+TG7","• يتطلب انضباطًا صارمًا في إشارة STOP قبل الانطلاق وإعادة القلعة للرئيسي","⭐ الأمثل مع الانضباط (يعظّم تفوق #5–10 +104.5)"]],"split_note":"[معيار الطوارئ يوم المعركة] إذا قلّ عدد المتصلين من TG8 في الرئيسي عن 35 أو لم يكن تنسيق الدردشة مضبوطًا، اعتمد فورًا الخطة 1 (التكتل الكامل).","tool":{"step3_fix_title":"الإلغاء المجاني قبل الانطلاق فقط! ثبّت B على الأبراج الـ4","step3_fix_desc":"بعد بدء المسيرة لا يمكن الإلغاء مجانًا. يجب اتخاذ قرار الإيقاف STOP قبل الانطلاق بـ 10–15 ثانية أثناء الانتظار، وتثبيت هدف B الأساسي على الأبراج الأربعة كضمان.","novc_h":"5-2. إنفوجرافيك الحشد المضاد بدون صوت + حاسبة التوقيت الفورية","novc_lead":"أدخل زمن المسيرة ذهابًا لقائد العدو وقائد الحشد المضاد الحليف نحو القلعة لاستخراج لحظة الإطلاق الدقيقة عند T+2 ثانية بدون مكالمة صوتية.","svg_title":"📊 رسم توضيحي: كيف يكفي مراقبة عداد العدو للوصول بعده بـ +2 ثانية؟","svg_enemy":"حشد العدو (5:00 + المسيرة)","svg_ally":"الحشد المضاد (انتظار ← 5:00 + المسيرة)","svg_wait":"انتظار","svg_rally":"حشد 5:00","svg_march":"مسيرة","svg_push_lbl":"▼ لحظة الإطلاق","svg_cancel_lbl":"قبل الانطلاق بـ 15ث: حد الإلغاء","svg_hit_e":"ضربة العدو T","svg_hit_a":"استرداد الحليف","calc_title":"🧮 حاسبة لحظة الإطلاق الفورية (متوافقة مع الجوال)","lbl_me":"مسيرة قائد العدو M_E (ثانية)","lbl_ma":"مسيرة الحشد المضاد M_A (ثانية)","lbl_s":"هامش الأمان S (ثانية)","lbl_erem":"الوقت المتبقي لحشد العدو (اختياري mm:ss)","btn_utc":"جلب UTC الحالي","res_timer_lbl":"🎯 مؤشر العداد البصري (بدون ساعة)","res_utc_lbl":"🕒 توقيت الإطلاق UTC (للدردشة الدولية)","res_timer_fmt":"اضغط حشد 5 دقائق عندما يكون عداد العدو {timer}","res_wait_fmt":"(انتظر {wait} ثانية بعد بدء العدو | فرق الوصول +{s}ث)","res_utc_fmt":"إطلاق {push} UTC ← وصول {hit} UTC","res_ng_title":"⚠️ المسافة بعيدة جدًا: لا يلحق بحشد 5 دقائق!","res_ng_desc":"الحليف أبعد من العدو بـ {diff} ثانية. انقل القلعة أقرب (M_A ≤ M_E) أو أعد الحساب مع تسريع المسيرة.","btn_copy":"📋 نسخ نص الأمر للدردشة","copied":"✅ تم النسخ!","sig_title":"💬 بروتوكول الإشارات النصية الـ3 بدون صوت (قرار ما قبل الانطلاق)","sigs":[{"icon":"❌","code":"STOP (إلغاء قبل الانطلاق)","when":"قبل انطلاق الحشد المضاد بـ 10–15 ثانية فقط","act":"لا إلغاء مجاني بعد المسيرة! إذا صمد A، أرسل ❌ قبل الانطلاق ليفك B الحشد ويتجه للأبراج."},{"icon":"🔥","code":"GO (عند تأكد السقوط فقط)","when":"عند تأكد سقوط A تحت ضغط حشود العدو","act":"لا تُطلق في الحالات الغامضة؛ انطلق فقط عند تأكد السقوط لاسترداد القلعة الفارغة عند T+2ث."},{"icon":"🛡️","code":"تثبيت الأبراج والتبديل","when":"الوضع الاعتيادي وبعد الاسترداد","act":"هدف B الأساسي هو الأبراج الـ4 (صفر نيران صديقة، حتى +20% فتك)، وبعد الاسترداد يتم التبديل لأبطال الدفاع والتحالف الرئيسي A."}],"mat_title":"جدول 5-2: مصفوفة عداد العدو حسب مسيرة العدو (صفوف) × مسيرة الحليف (أعمدة) (+2ث)","mat_corner":"العدو M_E \\ الحليف M_A","mat_ng":"بعيد (NG)","mat_legend":"🟢 أخضر = آمن وجاهز (M_A ≤ M_E) | 🔴 أحمر = بعيد جدًا لحشد 5 دقائق (قرّب المدينة أو سرّع المسيرة)","res_past_title":"⚠️ فاتت نافذة الإطلاق (تجاوز هذه الموجة)","res_past_desc":"الوقت المتبقي للعدو ({erem}) أقل بالفعل من لحظة الإطلاق ({timer}). الإطلاق الآن سيصل متأخرًا — انتظر الموجة التالية."},"sec5_h":"6. مخاطر الحسابات غير المفحوصة (Flag D / B) وخطة العمل","flagd_h":"جدول 6: قائمة مراقبة +300M غير المفحوصين لدى #699 (Flag D — 22 لاعبًا)","flagd_lead":"مستبعدون من تصنيف PCS (القتلى مسجلة 0.0 في API)، لكنهم يضمون 4 لاعبي TG8 (أبرزهم [SnS] Dark Rider 502.1M / Chef's Toe Fur 462.3M / Malouni 390.9M / Kris 381.1M) و14 لاعب TG7. كما يملك [SnS] 8 حسابات Flag B فوق 300M (أبرزها ＰｉａＣｏｌａｄａ 648.2M)؛ يجب رصدهم في أول اشتباك.","flagd_cols":["التحالف","اللاعب","القوة","TG (الفرن)","مستوى الخطر"],"action_h":"جدول 7: توزيع الأدوار وقائمة التحقق قبل المعركة","action_cols":["الدور / الفحص","القاعدة التنفيذية"],"action_rows":[["توحيد التحالف (أولوية قصوى)","دمج مخزن [MIT] (45 TG8 / 18.70B EGC) مع قادة [SGR]/[KQW] في تحالف واحد (الخطة 1) أو تنفيذ تقسيم 70:30 منضبط (الخطة 3) لمواجهة [SnS]."],["حامية TG8 النقية","إبقاء القلعة والأبراج الرئيسية TG8 فقط (منع خلط TG7) لاستغلال تفوق جودة PCS_J لدينا (715.4 مقابل 663.4)."],["انضباط أول 4 أبطال للمنضمين","بما أن 7–8 منضمين يملؤون الحشد، يجب أن تكون أول 4 خانات أبطال (هجوم/دفاع) صحيحة 100%."],["استنزاف الأبراج الـ4","استغلال تفوق #898 بـ +104.5 في المراكز #5–10 وخبرة القتلى +20M للسيطرة على الأبراج واستنزاف [SnS]."],["فحص 1: نتيجة مرحلة الإعداد","تأكيد حالة الهجوم أو الدفاع ومشاركة تعزيزات الإقليم وتأمين المدن من الحرق (KE)."],["فحص 2: ورديات التوقيت","تجهيز مناوبات الساعات 2–4 وفريق ضغط مساعدة العلاج لمواكبة ذروة نشاط الخصم."],["فحص 3: قراءة أول تقرير اشتباك","تأكيد جيل أبطال JWang1 وMAX I MILLIAN ومستوى الـ Widget وسعة الحشد الدقيقة وحسابات Flag D TG8 فورًا."],["فحص 4: سلامة المستشفى","منع خسائر امتلاء المستشفى الميداني عبر العلاج بدفعات صغيرة وضغط المساعدة المستمر."]],"gloss_h":"7. دليل المصطلحات والمقاييس","gloss_items":[["PCS (0–1000)","درجة الجودة القتالية الصافية لكل جندي من الأبراج الستة (CC 26%، Col 20%، MF 18%، KN 14%، RS 14%، FoL 8%) + 12% نقاط الهجرة المحايدة للفرن."],["DTV (0–100)","مؤشر حجم الجنود الجاهزين للانتشار بعد استبعاد القوة الثابتة للمباني والأبحاث."],["EGC_M","القوة الفعالة المكافئة لـ TG8: Troop_M × (TG/8)² (حيث TG8=1.0، TG7=0.766، TG6=0.563)."],["PCS_J","تقييم مخصص للمنضمين يركز على برج الأبطال ومستوى TG والكثافة القتالية."],["Flag D / B و nW_pcs","Flag D يفتقر لبيانات الأبراج والهجرة (مراقبة +300M كقوة خفية)، وFlag B يفتقر لنقاط الهجرة. ارتفاع nW_pcs > PCS يدل على ترقيات أبراج غير محدثة."]],"chart_labels":{"egc_cats":["منضمو TG8","منضمو TG7","تحالف Best-95"],"s898":"#898 (مملكتنا)","s699_meas":"#699 (المقاس)","s699_est":"#699 (مع تقدير Flag D)","egc_unit":"الكتلة الفعالة EGC (M)","kill_cats":["+100M (نخبة)","50–99M (أساسي)","20–49M (نشط)","<20M (محدود)"],"radar_axes":["CC التمائم","MF العتاد","Col الأبطال","KN الأبحاث","RS البرج","FoL الحيوانات"],"r_898_3":"متوسط Top3 #898","r_699_3":"متوسط Top3 #699","risk_high":"خطر مرتفع (TG8 380M+)","risk_mid":"مراقبة (+300M)"}},"tr":{"title":"KvK Kale Savaşı Analizi | Krallık #898 vs #699","badge":"KRALLIK #898 ÖZEL SAVAŞ BRİFİNGİ (GİZLİ)","hero_h1":"KvK Savaş Gücü & Joiner Kapasitesi Analizi","hero_sub":"Krallık #898 (Biz) vs Krallık #699 (Rakip) | İki Eksenli PvP Puanı (PCS / DTV), Joiner Hacmi & Öldürme","disclaimer":"*MightPulse açık API verilerine (alınış: 2026-12-28 01:07:15–01:07:43 JST, ilk 10 ittifak) dayalı ön analizdir. İttifak geçişleri ve taranmamış (Flag D/B) hesaplar değişebileceğinden ilk savaş raporuyla doğrulayın.","nav":["Özet","Joiner Hacmi","Savaş Aktivitesi","İlk 10 Lider","Kontra & Kadro","Risk & Plan","Sözlük"],"kpi":[{"label":"İlk 4 Ort. PCS (Ralli Zirvesi)","val":"947.0 vs 924.5","sub":"#898 Önde (+22.5)","tone":"win"},{"label":"#5–10 Ort. PCS (Yan Liderler)","val":"839.7 vs 735.2","sub":"#898 Ezici Üstün (+104.5)","tone":"win"},{"label":"TG8+TG7 Joiner Toplam EGC","val":"34,176.4M vs 33,916.7M","sub":"Flag D Dahil Denk (Kalite PCS_J #898 +52.0)","tone":"even"},{"label":"20M+ Öldürme (İlk 100)","val":"68 vs 44","sub":"Toplam 4,401.2M vs 3,259.3M (#898)","tone":"win"}],"sec1_h":"1. 30 Saniyelik Özet: Savaş Dengesi ve Zafer Anahtarı","sec1_lead":"2026-12-28 JST verilerinde #898; İlk 4 PCS (947.0 vs 924.5), #5–10 PCS (+104.5 fark: 839.7 vs 735.2), Bölge A elit sayısı (47 vs 23) ve öldürme tecrübesinde rakibini açık ara geçiyor. Ancak #699, TG8'lerinin %82.5'ini (66 kişi) ve tüm İlk 4 liderini [SnS] altında tek ittifakta topladı. #898 cephane depolarını birleştirmek zaferin anahtarıdır.","sec1_points":["#1 başa baş, #2–#10 ve derinlikte #898 ezici üstün: リョ〜〜〜朕 Joker (996) vs JWang1 (989) denk; ancak #5–10 ort. PCS'de +104.5, PCS 800+'da 10 vs 4 ve Bölge A'da 47 vs 23 ile çoklu rallilerde #898 fark atıyor.","Yapı farkı — 3 İttifaklı Dağılım (#898) vs Tek Süper İttifak (#699 [SnS]): [SnS], 66 TG8 ve tüm İlk 4 ile tahmini 27.71B EGC'ye sahip. [MIT] (45 TG8 / 18.70B EGC) tek başına yıpratma savaşına girerse baskı altında kalabilir.","Gerçek savaş tecrübesi #898 lehine: İlk 100 toplam öldürme 4,401.2M vs 3,259.3M (20M+ 68 vs 44, 100M+ 12 vs 5; tüm tarananlar 5,314.8M vs 3,463.8M).","#699 gizli asker & gecikme riski: 22 adet Flag D 300M+ (4 TG8 dahil, kills=0.0 kayıtlı) ve 8 adet [SnS] Flag B 300M+ mevcut. Ayrıca #2 MAX I MILLIAN (PCS 958 vs nW_pcs 1000, +42) güncellenmemiş kule gücüne işaret ediyor."],"alliance_h":"İttifak Bazlı Cephane & Lider Dağılımı (2026-12-28 01:07 JST İlk Tarama)","alliance_cols":["İttifak / Krallık","TG8 / TG7 & Lider Profili","TG7+ Ölçülen EGC (+Flag D Tah.)","Taktik Rol & Notlar"],"alliance_rows":[["#898 [MIT] MYTH IN TARGET","45 TG8 / 25 TG7 (87 kişi, 33.77B) | Top4: 821.0 / Top30: 681.5","18,697.9M (Flag D: 0)","#898'in ana cephane deposu; 2,923.1M öldürme ve 30 Bölge-A elit"],["#898 [SGR] Stargazer","18 TG8 / 9 TG7 (77 kişi, 21.64B) | Top4: 922.5 / Top30: 628.8","9,493.8M (Flag D: 0)","Ralli çekirdeği; İlk 4'ün 3'ü burada (リョ〜〜〜朕 / レッサー / ERLİK)"],["#898 [KQW] KQW","10 TG8 / 8 TG7 (74 kişi, 16.74B) | Top4: 688.5 / Top30: 527.1","4,884.0M (Flag D: 0)","#2 lider ドドド ᴷǫᵂ (PCS 974) burada; birleşme için kritik parça"],["#699 [SnS] ShieldandSpear","66 TG8 / 18 TG7 (96 kişi, 42.63B) | Top4: 924.5 / Top30: 677.8","24,701.4M (+3,008.1M → 27,709.5M)","Rakip süper ittifak: TG8'lerin %82.5'i + tüm İlk 4 + 13 Flag D & 8 Flag B 300M+"],["#699 [FTB] FearTheBaddies","8 TG8 / 12 TG7 (75 kişi, 16.06B) | Top4: 544.0 / Top30: 461.1","4,233.9M (+0.0M)","#699'un 2. ittifakı; lider ateş gücü sınırlı (227.5M öldürme)"],["#699 [RAW] WARHUNTERS","6 TG8 / 15 TG7 (69 kişi, 14.58B) | Top4: 668.2 / Top30: 418.0","2,855.2M (+1,490.6M → 4,345.8M)","8 adet Flag D 300M+ hesabı var; kule/yan baskında dikkat edilmeli"]],"alliance_note":"*Ek not: #898'de [pyo] (4 TG8/3 TG7/1,931.0M, たんぽぽ PCS 856) ve [PfD] (1 TG8/5 TG7/1,141.2M) bulunur. İlk 10 dışı 3 bağımsız 200M+ şehir (#898: アルトリア 301.0M, あくび 266.8M; #699: 아스카린나 238.2M) tespit edildi.","sec2_h":"2. Joiner Asker Hacmi & Gerçek Savaş Kapasitesi","sec2_lead":"TG8 ortamında gerçek ralli kapasitesi (varsayılan ~1.50M toplam / ~1.30M joiner boşluğu), 15 kişilik kontenjandan önce dolar. Varsayılan 150k–200k yürüyüşte 7–9 TG8 bir ralliyi doldurur; bu yüzden zafer ilk kişi sayısına değil, asker kalitesine ve uzun süreli ikmale bağlıdır (*ilk savaşta kapasiteyi doğrulayın).","cap_tbl_h":"Tablo 1: Gerçek Kapasite Hesabı (Varsayılan 1.50M Toplam / 1.30M Joiner)","cap_cols":["Joiner Yürüyüş Boyutu","Dolum İçin Kişi","#898 TG8 (73) Paralel","#699 TG8 (75) Paralel","Taktik Anlam (Varsayım)"],"cap_rows":[["150k / yürüyüş (Standart TG8)","9 joiner (Top. 10)","8.1 ralli","8.3 ralli","5 yapı + 3 eşzamanlı saldırı tamamen TG8 ile döner"],["180k / yürüyüş (Orta-Üst TG8)","8 joiner (Top. 9)","9.1 ralli","9.4 ralli","5 tam garnizon + 4+ eşzamanlı saldırı rallisi"],["200k / yürüyüş (Bufflı TG8)","7 joiner (Top. 8)","10.4 ralli","10.7 ralli","TG7 karışmadan %100 saf TG8 garnizonu sürdürülebilir"]],"cap_note":"Sonuç: İlk dolum sayısı iki tarafta da yeterlidir. Zaferi belirleyen faktörler TG8 kalitesi (PCS_J 715.4 vs 663.4), TG7+ ikmal dayanıklılığı ve ilk 4 joiner kahraman slotu disiplinidir.","ch1_title":"Grafik 1: Joiner Etkin Asker Hacmi EGC_M (İlk 5 Lider Hariç)","ch2_title":"Grafik 2: Tek İttifak Cephane Kapasitesi (TG7+ EGC_M)","jtbl_h":"Tablo 2: TG Kademesi, Best-95 İttifak ve Güç Bandına Göre Joiner Karşılaştırması","jtbl_cols":["Kategori","#898 (Biz)","#699 (Ölçülen → Flag D Tah.)","Avantaj / Fark"],"jtbl_rows":[["TG8 Joiner (Ön Cephe)","73 (FlagD:0) / EGC 23,858.9M (PCS_J 715.4)","75 (FlagD:4) / 25,220.9M → 26,488.5M (PCS_J 663.4)","Hacim #699 (+1,362–+2,630M) | Kalite #898 (PCS_J +52.0)"],["TG7 Joiner (Kule/Rotasyon)","55 (FlagD:0) / EGC 10,317.5M (PCS_J 596.9)","45 (FlagD:20) / 4,197.1M → 7,428.2M (PCS_J 543.7)","#898 Üstün (+10 / +2,889M ila +6,120M)"],["TG8+TG7 Toplam Havuz","128 / EGC 34,176.4M","120 (FlagD:24) / 29,418.0M → 33,916.7M","Tam Denk (#898 tah. +259.7M)"],["Best-95 Ana Savaş İttifakı","EGC 28,921.7M (PCS_J 692.4)","27,919.7M → 30,502.6M (PCS_J 648.3)","Hacim #699 +1,580.9M | Kalite #898 (PCS_J +44.1)"],["300M+ Ağır Tank (TG7+ Puanlı)","52 oyuncu (FlagD:0)","51 (+18 TG8/TG7 Flag D)","Ölçülen denk; #699 gizli yedek taşır"],["200–299M Ana Rotasyon (TG7+ Puanlı)","64 oyuncu","35 (+Flag D hesaplar)","#898 Üstün (116 vs 86 puanlı TG7+)"]],"sec3_h":"3. Gerçek Savaş Aktivitesi (Öldürme) & İki Eksenli Dağılım","sec3_lead":"#699 TG8 sayısında (80 vs 78) ve İlk 30 EGC'de (12,897.6M vs 12,127.1M) yoğun asker gösterse de, #898 İlk 100 öldürmede (4,401.2M vs 3,259.3M) ve Bölge A elitlerde (47 vs 23, 2.04x) açık ara üstün olup savaş tecrübesinde fark yaratır.","ch3_title":"Grafik 3: İlk 100 Öldürme Bandı Dağılımı (#898 vs #699)","ch4_title":"Grafik 4: PCS × DTV İki Eksenli Dağılım (Her İki Krallık İlk 30)","sec4_h":"4. İlk 10 Ralli Lideri Düellosu & Kule / Göç Puanı Sapması","sec4_lead":"#1 eşleşmesi (リョ〜〜〜朕 Joker 996 vs JWang1 989 / 495.0M öldürme) başa baş; ancak #898, #5–10 ort. PCS'de +104.5 (839.7 vs 735.2) farkla çoklu ralli ve kule kontrolünde ezici avantaja sahiptir. #699 #2 MAX I MILLIAN'ın (PCS 958 vs nW_pcs 1000) kule gecikmesine dikkat.","ch5_title":"Grafik 5: 6 Kule Tamamlama Radarı — İlk 3 Ort. & #1 Düellosu (%)","t699_h":"Tablo 3: Rakip #699 İlk 10 Lider (Öncelikli Hedefler)","t898_h":"Tablo 4: Bizim #898 İlk 10 Lider (Karşılaştırma)","pcols":["#","Tag","Oyuncu","PCS","DTV","Güç","Tahm. Asker","Öldürme","CC/MF/Col/KN"],"csec_h":"5. Kontra-Ralli Teorisi & İdeal Takım Dağılımı (Joiner Planı)","csec_lead":"KvK Kale Savaşı yalnızca TEK ittifakın işgal süresiyle kazanılır (2.5 saat kesintisiz anında zafer veya 5 saat sonunda en uzun süre — krallık süreleri toplanmaz). Öte yandan kardeş ittifakın tuttuğu kuleler kalenize ateş etmez ve +%20'ye kadar Ölümcüllük verir. Bu temelde kontra ve kadro planını sunuyoruz.","ctheory_h":"5-1. Kontra-Ralli Zamanlaması & Garnizon Devir Protokolü","ctheory_steps":[{"step":"ADIM 1 | Temel Kural","title":"Kendi Tuttuğun Kaleye Ön-Ralli Açılmaz","desc":"Ana İttifak A Kaleyi tutarken [SnS] liderleri (JWang1 / MAX I MILLIAN / BayrakTar / Vovo351) çoklu ralli açsa bile A önceden geri alma rallisi açamaz (düşerse 5+ dk kayıp)."},{"step":"ADIM 2 | Kontra Penceresi","title":"Yan İttifak B Düşmandan +1–3 Saniye Sonra Vurur","desc":"Düşman vuruş anı T hesaplanır ve B'nin rallisi T + 1–3 sn'ye ayarlanır. A düşerse B boş kalan kaleyi anında geri alır ve düşman süresini saniyelerle sınırlar."},{"step":"ADIM 3 | Sıfır Dost Ateşi","title":"Ücretsiz İptal Yalnızca ÇIKIŞ ÖNCESİ! B'nin Ana Hedefi 4 Kule","desc":"Ralli yola çıktıktan sonra ücretsiz iptal edilemez. İptal (STOP) kararı çıkıştan 10–15 sn ÖNCE (beklerken) verilmeli; B'nin birincil hedefi dost ateşi olmayan 4 kuleye sabitlenmelidir."}],"split_h":"Tablo 5: Elit Joinerlar Nereye Gitmeli? (3 Kadro Modeli)","split_cols":["Model","#898 Dağılım Planı","Artıları","Eksileri / Riskler","Öneri"],"split_rows":[["Model 1: Tek İttifak Tam Odak (Güvenli Ana Plan)","1 Ana İttifak (100): İlk 5 lider + 73 TG8 + en iyi 22 TG7 (kalan 33 TG7 yedekte)","• Maksimum takviye & iyileştirme hızı\n• Best-95 EGC 28,921.7M (PCS_J 692.4) ile kalite üstünlüğü\n• %100 tek sayaç, sıfır dost ateşi","• Ön kontra ralli açılamaz (5 dk kayıp)\n• 5 yapıda komut yoğunluğu\n• 33 TG7 dışarıda kalır","⭕ En Güvenli Ana Plan (önceden prova yoksa)"],["Model 2: 50:50 Eşit Bölünme","Liderleri ve ~36–37 TG8'i iki ittifaka eşit bölme","• İki bağımsız ekip","• Ana kale TG8 gücü yarıya düşer, [SnS] (66 TG8 + İlk 4) ezer\n• İşgal süresi bölünür","❌ Kullanmayın (hem güç hem süre kaybı)"],["Model 3: [İleri] Asimetrik 70:30 Çift İttifak","① Ana İttifak (Kale, 100): İlk 3–4 lider + 48–52 TG8 + 44–48 TG7\n② Yan İttifak (4 Kule & Seçici Kontra, 60–80): Yan liderler (Freyd/たんぽぽ/GENGAR/CEO) + 21–25 TG8 + kalan TG7","• Ana ekipte ~50 TG8 ile saf TG8 savunma & çift ralli\n• Yan ekipte ~22 TG8 ile dost ateşisiz 4 kule (+%8/+12/+15/+20 Ölümcüllük) ve kesin düşüşte kontra\n• Tüm 128 TG8+TG7 aktif kullanılır","• Çıkış öncesi sıkı sohbet STOP disiplini ve devir sonrası Kaleyi Ana ittifaka devretme gerektirir","⭐ Disiplin Varsa En İyisi (#5–10 +104.5 avantajı)"]],"split_note":"[Maç Günü Yedeği] Ana ittifaktaki aktif TG8 sayısı 35'in altına düşerse veya sohbet koordinasyonundan emin değilseniz hemen Model 1'e (Tek İttifak Tam Odak) geçin.","tool":{"step3_fix_title":"Ücretsiz İptal Yalnızca ÇIKIŞ ÖNCESİ! B'nin Ana Hedefi 4 Kule","step3_fix_desc":"Ralli yola çıktıktan sonra ücretsiz iptal edilemez. İptal (STOP) kararı çıkıştan 10–15 sn ÖNCE (beklerken) verilmeli; B'nin birincil hedefi dost ateşi olmayan 4 kuleye sabitlenmelidir.","novc_h":"5-2. Sesli Sohbetsiz (No-VC) Kontra-Ralli İnfografik & Canlı Hesaplayıcı","novc_lead":"Düşman ve dost kontra liderlerinin Kaleye tek yön yürüyüş süresini girin; sesli sohbet olmadan +2 sn sonrası için tam başlatma zamanını görün.","svg_title":"📊 Görsel Zaman Çizelgesi: Düşman Sayacına Bakarak Nasıl +2sn Sonra Vurulur?","svg_enemy":"Düşman Rallisi (5:00 + Yürüyüş)","svg_ally":"Dost Kontra (Bekle → 5:00 + Yürüyüş)","svg_wait":"Bekle","svg_rally":"5:00 Ralli","svg_march":"Yürüyüş","svg_push_lbl":"▼ Başlatma Anı","svg_cancel_lbl":"-15sn Çıkış Öncesi: İptal Sınırı","svg_hit_e":"Düşman Vuruşu T","svg_hit_a":"Dost Geri Alım","calc_title":"🧮 Canlı Başlatma Zamanı Hesaplayıcı (Mobil Uyumlu)","lbl_me":"Düşman Tek Yön Yürüyüş M_E (sn)","lbl_ma":"Dost Kontra Tek Yön Yürüyüş M_A (sn)","lbl_s":"Güvenlik Payı S (sn)","lbl_erem":"Düşman Ralli Kalan Süresi (opsiyonel dk:sn)","btn_utc":"Şu Anki UTC'yi Al","res_timer_lbl":"🎯 Görsel Sayaç Tetikleyicisi (Saat Gerekmez)","res_utc_lbl":"🕒 Kesin UTC Başlatma (Global Sohbet)","res_timer_fmt":"Düşman sayacı {timer} iken 5dk ralli aç","res_wait_fmt":"(Düşman başladıktan {wait}sn sonra | Vuruş +{s}sn)","res_utc_fmt":"{push} UTC Başlat → {hit} UTC Vur","res_ng_title":"⚠️ ÇOK UZAK: 5dk Ralli Yetişmez!","res_ng_desc":"Dost lider düşmandan {diff}sn daha uzak. Kaleye yakın ışınlanın (M_A ≤ M_E) veya hızlandırmalı süreyle hesaplayın.","btn_copy":"📋 Sohbet Komutunu Kopyala","copied":"✅ Kopyalandı!","sig_title":"💬 Sesli Sohbetsiz 3 Sinyal Protokolü (Çıkış Öncesi Karar)","sigs":[{"icon":"❌","code":"STOP (Çıkış Öncesi Dağıt)","when":"Kontra Çıkışından 10–15sn ÖNCE (Beklerken)","act":"Yürüyüş başlayınca ücretsiz iptal yok! Ana A tutacaksa çıkıştan ÖNCE ❌ yazın, B dağıtıp kulelere dönsün."},{"icon":"🔥","code":"GO (Kesin Düşüşte)","when":"Düşman Çoklu Rallisi A'yı Kesin Düşürecekse","act":"Belirsiz durumlarda açmayın; yalnızca düşüş kesinken çıkıp T+2sn'de boş kaleyi alın."},{"icon":"🛡️","code":"Kule Sabitleme & Devir","when":"Normalde & Geri Alım Sonrası","act":"B'nin birincil hedefi 4 kuledir (sıfır dost ateşi, +%20 Ölümcüllük). Geri alımdan sonra savunma kahramanlarına ve Ana A'ya devredin."}],"mat_title":"Tablo 5-2: Düşman Yürüyüşü (Satır) × Dost Yürüyüşü (Sütun) Sayaç Isı Haritası (+2sn)","mat_corner":"Düşman M_E \\ Dost M_A","mat_ng":"NG (Uzak)","mat_legend":"🟢 Yeşil = Güvenli ve Hazır (M_A ≤ M_E) | 🔴 Kırmızı = 5dk Kontra İçin Çok Uzak (Yaklaşın veya hızlandırın)","res_past_title":"⚠️ BAŞLATMA PENCERESİ GEÇTİ (Bu Dalgayı Atlayın)","res_past_desc":"Düşman kalan süresi ({erem}) tetikleme noktasının ({timer}) altına düştü. Şimdi açarsanız geç kalır — sonraki dalgayı bekleyin."},"sec5_h":"6. Taranmamış Hesap Riski (Flag D / B) & Savaş Eylem Planı","flagd_h":"Tablo 6: Rakip #699 Taranmamış 300M+ (Flag D — 22 Oyuncu) İzleme Listesi","flagd_lead":"PCS sıralaması dışında (API'de kills=0.0), ancak 4 TG8 ([SnS] Dark Rider 502.1M / Chef's Toe Fur 462.3M / Malouni 390.9M / Kris 381.1M) ve 14 TG7 içeriyor. Ayrıca [SnS]'de 8 Flag B 300M+ (ＰｉａＣｏｌａｄａ 648.2M dahil) mevcut. İlk savaş raporuyla kontrol edin.","flagd_cols":["Tag","Oyuncu","Güç","TG (Ocak)","Risk"],"action_h":"Tablo 7: Rol Görevleri & Savaş Öncesi 4 Kritik Kontrol","action_cols":["Rol / Kontrol","Uygulama Kuralı"],"action_rows":[["İttifak Birleşimi (En Öncelikli)","[MIT] deposunu (45 TG8 / 18.70B EGC) [SGR]/[KQW] liderleriyle birleştirin (Model 1) veya disiplinli 70:30 kurun (Model 3)."],["Saf TG8 Garnizon Kuralı","Kale ve kilit kuleleri %100 TG8 tutun (TG7 karıştırmayın); PCS_J'deki +52.0 kalite farkımızı (715.4 vs 663.4) kullanın."],["İlk 4 Kahraman Slotu Disiplini","Ralli 7–8 joiner ile dolduğundan, ilk 4 saldırı/savunma joiner kahramanı %100 hatasız olmalıdır."],["4 Kule Yıpratma Planı","#5–10'daki +104.5 PCS farkını ve 20M+ öldürme tecrübemizi kullanarak kuleleri alıp [SnS]'yi eritin."],["Kontrol 1: Hazırlık Sonucu","Saldırı/Savunma tarafını netleştirip bölge buffı ve şehir yakma (KE) önlemlerini paylaşın."],["Kontrol 2: Saat Dilimi Vardiyası","2–4. saatlerdeki aktiflik değişimleri için nöbetçi kadro ve hızlı iyileştirme yardımı ekibi kurun."],["Kontrol 3: İlk Çatışma Raporu","JWang1 / MAX I MILLIAN kahraman neslini, Widget seviyesini, gerçek ralli kapasitesini ve Flag D TG8'leri ilk raporda doğrulayın."],["Kontrol 4: Revir Taşması Önlemi","Toplu asker kaybını önlemek için küçük partilerle iyileştirme ve kesintisiz ittifak yardımı yapın."]],"gloss_h":"7. Metrik Sözlüğü","gloss_items":[["PCS (0–1000)","Asker başına saf savaş kalitesi: 6 Kule (CC %26, Col %20, MF %18, KN %14, RS %14, FoL %8) + %12 ocak-nötr göç puanı."],["DTV (0–100)","Kalıcı bina/araştırma gücünü düşerek hesaplanan konuşlandırılabilir asker hacmi ve kalitesi puanı."],["EGC_M","TG8 eşdeğeri etkin asker gücü: Troop_M × (TG/8)² (TG8=1.0, TG7=0.766, TG6=0.563)."],["PCS_J","Kahraman kulesi, TG kademesi ve temel yoğunluğa odaklanan joiner kalite puanı."],["Flag D / B & nW_pcs","Flag D hem kule hem göç verisi eksik (300M+ gizli risk); Flag B göç puanı eksik. nW_pcs > PCS güncellenmemiş kule potansiyeline işaret eder."]],"chart_labels":{"egc_cats":["TG8 Joiner","TG7 Joiner","Best-95 İttifak"],"s898":"#898 (Biz)","s699_meas":"#699 (Ölçülen)","s699_est":"#699 (Flag D Tah. Üst)","egc_unit":"Etkin EGC (M)","kill_cats":["100M+ (Elit)","50–99M (Ana)","20–49M (Aktif)","<20M (Pasif)"],"radar_axes":["CC Tılsım","MF Ekipman","Col Kahraman","KN Araştırma","RS Kule","FoL Evcil"],"r_898_3":"#898 İlk 3 Ort.","r_699_3":"#699 İlk 3 Ort.","risk_high":"Yüksek Risk (TG8 380M+)","risk_mid":"İzle (300M+)"}},"zh":{"title":"王城战（KvK）战前分析｜王国 #898 vs 王国 #699","badge":"王国 #898 内部作战简报（非公开）","hero_h1":"王城战 战力与填兵总容量深度对比","hero_sub":"王国 #898（我方）vs 王国 #699（对手）｜PvP 双轴评分（PCS / DTV）+ 实战容量与击杀分析","disclaimer":"*本报告基于 MightPulse 公开 API（抓取时间：2026-12-28 01:07:15–01:07:43 JST，各服前10联盟汇总）的战前分析。受成员转盟及未抓取账号（Flag D/B）影响，请务必结合首波战报核对实际集结上限与英雄配置。","nav":["核心结论","填兵总容量","实战活跃度","主炮Top10","反打与分盟","风险与战术","指标说明"],"kpi":[{"label":"Top 4 平均PCS（主炮上限）","val":"947.0 vs 924.5","sub":"#898 领先（+22.5）","tone":"win"},{"label":"#5–10 平均PCS（副主炮厚度）","val":"839.7 vs 735.2","sub":"#898 碾压领先（+104.5）","tone":"win"},{"label":"TG8+TG7 填兵总EGC","val":"34,176.4M vs 33,916.7M","sub":"含修正完全持平（兵质 PCS_J #898 +52.0）","tone":"even"},{"label":"20M+ 击杀人数（Top 100）","val":"68人 vs 44人","sub":"总击杀 4,401.2M vs 3,259.3M（#898完胜）","tone":"win"}],"sec1_h":"1. 30秒核心结论：胜负格局与赢面","sec1_lead":"2026-12-28 JST 最新实测显示，#898 不仅 Top4 平均PCS领先（947.0 vs 924.5），在 #5–10 平均PCS更领先 +104.5（839.7 vs 735.2），象限A精英达 47人 vs 23人，击杀经验全面占优。但对手 #699 已将全服 82.5% 的 TG8（66人）及 Top4 主炮全部集中至 [SnS] 单一联盟。我方整合弹药库与多盟炮台协同是制胜关键。","sec1_points":["榜首五五开，#2–#10与中坚厚度 #898 完胜：#1 对决（リョ〜〜〜朕 Joker 996 vs JWang1 989）旗鼓相当，但 #5–10 领先 +104.5，PCS 800+ 为 10人 vs 4人，象限A为 47人 vs 23人。","结构对决“三强分散 (#898)”vs“单核集中 (#699 [SnS])”：[SnS] 独揽 66名TG8 与全部Top4（估算EGC 27.71B）。若我方仍分散作战，仅靠 [MIT]（45名TG8 / 18.70B）单挑易在消耗战中被压制。","实战活跃度 #898 优势明显：Top100 总击杀 4,401.2M vs 3,259.3M，20M+ 击杀 68人 vs 44人，100M+ 12人 vs 5人（全样本 5,314.8M vs 3,463.8M）。","警惕 #699 隐藏战力与爬塔滞后：对手有 22名 Flag D 300M+（含4名TG8，API击杀记为0.0）与 8名 [SnS] Flag B 300M+；此外 #2 MAX I MILLIAN 的 PCS 958 低于移民换算 nW_pcs 1000（+42），存在塔层未更新的潜在战力。"],"alliance_h":"主要联盟弹药库与主炮分布对比（2026-12-28 01:07 JST 首次抓取）","alliance_cols":["联盟 / 王国","TG8 / TG7 与主炮配置","TG7+ 实测EGC（含Flag D修正）","战术定位与特征"],"alliance_rows":[["#898 [MIT] MYTH IN TARGET","TG8 45人 / TG7 25人（87人，33.77B）｜Top4: 821.0 / Top30: 681.5","18,697.9M（Flag D: 0）","#898 最大弹药库；总击杀 2,923.1M，象限A 30人，驻防核心"],["#898 [SGR] Stargazer","TG8 18人 / TG7 9人（77人，21.64B）｜Top4: 922.5 / Top30: 628.8","9,493.8M（Flag D: 0）","主炮核心，拥有 Top4 中3人（リョ〜〜〜朕 / レッサー / ERLİK）"],["#898 [KQW] KQW","TG8 10人 / TG7 8人（74人，16.74B）｜Top4: 688.5 / Top30: 527.1","4,884.0M（Flag D: 0）","#2 主炮 ドドド ᴷǫᵂ（PCS 974）所在盟，合流必带拼图"],["#699 [SnS] ShieldandSpear","TG8 66人 / TG7 18人（96人，42.63B）｜Top4: 924.5 / Top30: 677.8","24,701.4M（+3,008.1M → 27,709.5M）","对手单核大盟：全服82.5% TG8 + 全部Top4 + 13名Flag D与8名Flag B 300M+"],["#699 [FTB] FearTheBaddies","TG8 8人 / TG7 12人（75人，16.06B）｜Top4: 544.0 / Top30: 461.1","4,233.9M（+0.0M）","#699 第二大盟，但主炮火力一般（总击杀 227.5M）"],["#699 [RAW] WARHUNTERS","TG8 6人 / TG7 15人（69人，14.58B）｜Top4: 668.2 / Top30: 418.0","2,855.2M（+1,490.6M → 4,345.8M）","含 8名 Flag D 300M+，实际厚度高于表面，注意炮台骚扰"]],"alliance_note":"*补充：#898 另有 [pyo]（TG8:4/TG7:3/1,931.0M，含 たんぽぽ PCS 856）与 [PfD]（TG8:1/TG7:5/1,141.2M）。前10盟外地图上还有3名无盟200M+玩家（#898：アルトリア 301.0M、あくび 266.8M；#699：아스카린나 238.2M）。","sec2_h":"2. 填兵总容量与实战轮换力对比","sec2_lead":"TG8环境下，实战集结上限（假设总容量约150万／填兵空位约130万）会先于15人名额满编。按单队15万–20万（假设）计算，7–9名TG8即可填满，因此胜负取决于兵质与多小时持续补兵能力（*实际集结上限以首战战报为准）。","cap_tbl_h":"表①：实战容量换算（假设总容量 150万／纯填兵空位 130万）","cap_cols":["单队填兵兵力","填满所需人数","#898 TG8 (73人) 并行波数","#699 TG8 (75人) 并行波数","实战意义（假设）"],"cap_rows":[["15万兵/队（标准TG8）","9名填兵（共10人）","8.1 队","8.3 队","5据点（王城+4炮台）+3路进攻可全TG8维持"],["18万兵/队（中高配TG8）","8名填兵（共9人）","9.1 队","9.4 队","5据点满驻防+4路以上同时集结毫无压力"],["20万兵/队（满加成TG8）","7名填兵（共8人）","10.4 队","10.7 队","可长期保持“零TG7混入”的纯TG8驻防"]],"cap_note":"结论：双方首波填满人数均绰绰有余。真正拉开差距的是 TG8 兵质（PCS_J 715.4 vs 663.4）、TG7+ 长线补兵池以及前4名填兵英雄技能位纪律。","ch1_title":"图表①：填兵有效兵量 (EGC_M) 对比（不含Top5主炮）","ch2_title":"图表②：单一联盟“弹药库容量（TG7+ EGC_M）”对比","jtbl_h":"表②：按TG等级、Best-95决战盟及战力段划分的填兵对比","jtbl_cols":["项目","我方 #898","对手 #699（实测 → 含Flag D修正）","优势与差距"],"jtbl_rows":[["TG8 填兵（最前线）","73人（FlagD:0）/ EGC 23,858.9M（PCS_J 715.4）","75人 (FlagD:4) / 25,220.9M → 26,488.5M（PCS_J 663.4）","兵量 #699（+1,362–+2,630M）｜兵质 #898（PCS_J +52.0）"],["TG7 填兵（炮台/轮换）","55人（FlagD:0）/ EGC 10,317.5M（PCS_J 596.9）","45人 (FlagD:20) / 4,197.1M → 7,428.2M（PCS_J 543.7）","#898 占优（+10人 / +2,889M 至 +6,120M）"],["TG8+TG7 总兵池","128人 / EGC 34,176.4M","120人 (FlagD:24) / 29,418.0M → 33,916.7M","完全持平（修正后 #898 +259.7M）"],["Best-95 决战单盟","EGC 28,921.7M（PCS_J 692.4）","27,919.7M → 30,502.6M（PCS_J 648.3）","兵量 #699修正 +1,580.9M｜兵质 #898（PCS_J +44.1）"],["300M+ 重装坦克（TG7+ 已评分）","52人（FlagD:0）","51人（+Flag D TG8/TG7 18人）","实测持平；#699 含隐藏储备"],["200–299M 主力轮换（TG7+ 已评分）","64人","35人（含未评分 Flag D）","#898 占优（已评分合计 116 vs 86人）"]],"sec3_h":"3. 实战活跃度（击杀）与双轴战力分布","sec3_lead":"#699 在 TG8 总数（80 vs 78）与 Top30 EGC（12,897.6M vs 12,127.1M）上兵量厚实，但 #898 在 Top100 总击杀（4,401.2M vs 3,259.3M）与象限A精英人数（47人 vs 23人，2.04倍）上大幅领先，整体战争经验更胜一筹。","ch3_title":"图表③：Top100 击杀分段人数对比（#898 vs #699）","ch4_title":"图表④：PCS × DTV 双轴散点图（两服 Top30）","sec4_h":"4. 主炮 Top10 对决与六塔 / 移民分偏差分析","sec4_lead":"#1 对决（リョ〜〜〜朕 Joker 996 vs JWang1 989 / 495.0M 击杀）不分伯仲，但 #898 在 #5–10 平均PCS领先 +104.5（839.7 vs 735.2），多线集结与抢炮台优势巨大。需注意 #699 #2 MAX I MILLIAN（PCS 958 vs nW_pcs 1000）可能存在塔层未更新。","ch5_title":"图表⑤：六塔达成率雷达图 — Top3均值与 #1 对决（%）","t699_h":"表③：对手 #699 主炮 Top10（重点警戒）","t898_h":"表④：我方 #898 主炮 Top10（对比参考）","pcols":["#","联盟","玩家名","PCS","DTV","总战力","估算兵力","击杀","CC/MF/Col/KN"],"csec_h":"5. 集结反打理论与理想分盟方案（填兵配置）","csec_lead":"王城战仅计算单一联盟的占领时间（连续2.5小时直接获胜或5小时累计最长，王国各盟不累加）。但本服友盟占领的炮台不会攻击我方王城，且最高提供 +20% 杀伤加成。据此制定反打理论与人员配置方案。","ctheory_h":"5-1. 集结反打（Counter-Rally）与驻防轮换机制","ctheory_steps":[{"step":"STEP 1｜底层机制","title":"己方占领王城期间无法提前对自己开反打集结","desc":"主盟 A 守城期间，面对 [SnS] 四大主炮（JWang1 / MAX I MILLIAN / BayrakTar / Vovo351）的多路齐发，A 无法提前立集结（失守后重开将损失5分钟以上）。"},{"step":"STEP 2｜反打窗口","title":"二盟 B 卡准“敌方撞城后 +1–3秒”命中","desc":"算出敌方到达时刻 T，令友盟 B 提前发车并在 T + 1–3秒命中。一旦 A 失守，B 立即秒清刚进驻未补兵的敌军，把对手占领时间压在数秒内。"},{"step":"STEP 3｜防误伤机制","title":"免费解散仅限“出发前”！B主目标锁定4座炮台","desc":"集结一旦行军便无法免费取消。务必在“反打出发前 10–15秒（待命状态）”决定是否喊停；同时将 B 的日常重心锁定无误伤的4座炮台。"}],"split_h":"表⑤：高战填兵如何分配？（三大方案对比）","split_cols":["方案","#898 人员配置","优势","劣势与风险","推荐度"],"split_rows":[["方案1：单盟全集中型（稳健保底）","主力1盟（100人）：Top5主炮 + 73名TG8 + 前22名TG7（其余33名TG7在二盟替补）","• 补兵与治疗帮助转速拉满\n• Best-95 EGC 28,921.7M（PCS_J 692.4）兵质压制 [SnS]\n• 占领计时100%集中，零误伤","• 无法提前卡秒反打（失守损5分钟）\n• 单盟同时指挥5据点较拥挤\n• 33名TG7在主盟外","⭕ 最稳妥方案（无战前演练首选）"],["方案2：50:50 平均拆分","主炮与约36–37名TG8均分两盟","• 两盟各自独立行动","• 主盟TG8减半，正面会被 [SnS]（66 TG8+Top4）碾压\n• 占领时间分散易双输","❌ 强烈不建议（兵力时间双输）"],["方案3：【进阶推荐】非对称 7:3 双盟协同","① 主力盟（专守王城，100人）：Top3–4主炮 + 48–52名TG8 + 44–48名TG7\n② 副盟（4炮台+选择性反打，60–80人）：副主炮（Freyd/たんぽぽ/GENGAR/CEO）+ 21–25名TG8 + 其余TG7","• 主力保持 ~50名TG8 实现纯TG8驻防与双集结\n• 副盟负责零误伤4炮台（+8%/+12%/+15%/+20%杀伤）与必掉波次反打\n• 128名 TG8+TG7 全员高效参战","• 需要严格的出发前文字 STOP 纪律及夺回后平滑交接回主力盟","⭐ 配合默契时最优解（放大 #5–10 +104.5 优势）"]],"split_note":"【当日切换标准】若开战时主力盟在线 TG8 不足 35人，或出发前文字统筹不够熟练，请果断切换为方案1（单盟全集中）。","tool":{"step3_fix_title":"免费解散仅限“出发前”！B主目标锁定4座炮台","step3_fix_desc":"集结一旦行军便无法免费取消。务必在“反打出发前 10–15秒（待命状态）”决定是否喊停；同时将 B 的日常重心锁定无误伤的4座炮台。","novc_h":"5-2. 无语音（No-VC）反打集结图解与实时计算器","novc_lead":"只需输入敌方车头与我方反打车头至王城的单程行军秒数，无需语音即可算出在敌方撞城 +2秒 后精确落地的开团时机。","svg_title":"📊 图解：为何只需盯住“敌方剩余倒计时”就能精准慢 +2秒 撞城？","svg_enemy":"敌方主炮集结 (5:00 + 行军)","svg_ally":"我方反打 (等待 → 5:00 + 行军)","svg_wait":"等待","svg_rally":"5:00 集结","svg_march":"行军","svg_push_lbl":"▼ 发起触发点","svg_cancel_lbl":"出发前15秒: 解散底线","svg_hit_e":"敌方撞城 T","svg_hit_a":"我方夺回","calc_title":"🧮 实时发车时刻计算器（适配手机单手操作）","lbl_me":"敌方主炮单程行军 M_E（秒）","lbl_ma":"我方反打单程行军 M_A（秒）","lbl_s":"目标安全余量 S（秒）","lbl_erem":"敌方集结剩余时间（选填 分:秒）","btn_utc":"获取当前 UTC","res_timer_lbl":"🎯 目视倒计时触发点（无需看表）","res_utc_lbl":"🕒 UTC 发车时刻（跨国频道用）","res_timer_fmt":"敌方倒计时 {timer} 时点击 5分钟集结","res_wait_fmt":"（敌方发起 {wait}秒后点击 ｜ 落地差 +{s}秒）","res_utc_fmt":"{push} UTC 发车 → {hit} UTC 撞城","res_ng_title":"⚠️ 距离过远：5分钟集结赶不上！","res_ng_desc":"我方比敌方远 {diff}秒。请将反打车头高迁靠近王城（M_A ≤ M_E）或按加速后行军秒数重算。","btn_copy":"📋 复制频道通知文本","copied":"✅ 已复制！","sig_title":"💬 无语音“三大文字指令”协议（出发前决策・零误伤）","sigs":[{"icon":"❌","code":"STOP（出发前解散）","when":"我方反打出发前 10–15秒（仅限待命期）","act":"行军后无法免费撤回！若判断主盟 A 能守住，务必在出发前发 ❌，B 解散集结转打炮台。"},{"icon":"🔥","code":"GO（仅必掉局发射）","when":"敌方多路集结确认将打穿主盟 A 时","act":"模棱两可时不打；仅在必失守波次发车，于 T+2秒 秒收空城。"},{"icon":"🛡️","code":"炮台锁定与换防","when":"平时与夺回王城后","act":"二盟 B 主目标锁定 4座炮台（零误伤，最高+20%杀伤）；反打夺回后立即换上防守英雄并交还主盟 A。"}],"mat_title":"表⑤-2：敌行军(纵) × 我行军(横)“目视发车倒计时”速查热力图（+2秒基准）","mat_corner":"敌 M_E \\ 我 M_A","mat_ng":"NG (过远)","mat_legend":"🟢 绿＝从容就位（推荐 M_A ≤ M_E）｜🔴 红＝过远无法5分钟反打（需高迁或行军加速）","res_past_title":"⚠️ 已错过发车窗口（跳过本波）","res_past_desc":"敌方剩余时间（{erem}）已低于触发点（{timer}）。此时强行发起会延误撞城，请等待下一波。"},"sec5_h":"6. 未抓取账号风险（Flag D / B）与作战行动清单","flagd_h":"表⑥：对手 #699 未抓取 300M+（Flag D，共22人）警戒名单","flagd_lead":"因缺失爬塔/移民数据未计入PCS榜（API中击杀记为0.0），但包含 4名TG8（[SnS] Dark Rider 502.1M / Chef's Toe Fur 462.3M / Malouni 390.9M / Kris 381.1M）及 14名TG7。此外 [SnS] 另有 8名 Flag B 300M+（含 ＰｉａＣｏｌａｄａ 648.2M），建议首战战报核实。","flagd_cols":["联盟","玩家名","总战力","TG（火炉）","警戒等级"],"action_h":"表⑦：分工行动与战前四大检查清单","action_cols":["对象 / 阶段","实战规则与核查项"],"action_rows":[["联盟整合（最优先）","将 [MIT] 弹药库（45 TG8 / 18.70B EGC）与 [SGR]/[KQW] 主炮集中至主力盟（方案1），或按7:3双盟协同（方案3）迎战 [SnS]。"],["纯TG8驻防铁律","王城与核心炮台严格限定纯 TG8（禁止 TG7 混入），发挥我方 TG8 兵质优势（PCS_J 715.4 vs 663.4）。"],["前4名填兵英雄纪律","每波仅需7–8人满编，前4顺位攻防专属填兵英雄必须100%零失误。"],["4炮台控制与消耗战","利用 #5–10 领先 +104.5 PCS 与老兵击杀厚度夺取炮台，持续消耗 [SnS] 主力兵量。"],["战前检查① 攻守判定","确认备战阶段胜负（进攻方或防守方），同步领地增益与防烧城（KE）预案。"],["战前检查② 时区轮班","针对第2–4小时的活跃交替期提前安排替补与高频秒点治疗帮助人员。"],["战前检查③ 首战战报核对","首战后立刻分享 JWang1 / MAX I MILLIAN 的最新一代英雄、专武等级、实际集结上限及 Flag D TG8 详情。"],["战前检查④ 医院防爆","通过分批小额治疗与高频联盟帮助防止野战医院溢出造成永久阵亡。"]],"gloss_h":"7. 核心指标说明","gloss_items":[["PCS (0–1000)","单兵纯粹战斗密度：由秘境6塔（护符CC 26%、英雄Col 20%、领主装MF 18%、科研KN 14%、综合RS 14%、宠物FoL 8%）+ 12%去火炉移民分计算，排除虚高兵力水分。"],["DTV (0–100)","扣除固定建筑科研战力后估算的“可出征兵量×兵质”耐久度评分。"],["EGC_M","TG8等效兵力：Troop_M × (TG/8)²（TG8=1.0、TG7=0.766、TG6=0.563）。"],["PCS_J","针对填兵车厢评估的英雄塔、TG等级与基础密度综合分。"],["Flag D / B 与 nW_pcs","Flag D 缺少塔与移民数据（300M+列为隐藏风险）；Flag B 仅缺移民分。nW_pcs > PCS 表示塔层未同步更新，可能有隐藏强化。"]],"chart_labels":{"egc_cats":["TG8 填兵","TG7 填兵","Best-95 单盟"],"s898":"#898 (我方)","s699_meas":"#699 (实测)","s699_est":"#699 (含Flag D上限)","egc_unit":"有效兵量 EGC (M)","kill_cats":["100M+ (猛将)","50–99M (主力)","20–49M (活跃)","<20M (保守)"],"radar_axes":["CC 护符","MF 领主装","Col 英雄","KN 科研","RS 综合","FoL 宠物"],"r_898_3":"#898 Top3均值","r_699_3":"#699 Top3均值","risk_high":"最高警戒 (TG8 380M+)","risk_mid":"警戒 (300M+)"}},"ko":{"title":"왕성전(KvK) 사전 분석｜왕국 #898 vs 왕국 #699","badge":"KINGDOM #898 내부 작전 브리핑 (비공개)","hero_h1":"왕성전 전투력 & 조이너 총량 정밀 비교","hero_sub":"왕국 #898(아군) vs 왕국 #699(상대)｜PvP 2축 평가(PCS / DTV) + 실전 용량·킬 수 분석","disclaimer":"*MightPulse 공개 API(수집: 2026-12-28 01:07:15~01:07:43 JST, 상위 10개 연맹) 기반 사전 분석입니다. 연맹 이동 및 미수집(Flag D/B) 계정 영향이 있을 수 있으므로 첫 교전 로그로 실제 집결 상한을 반드시 확인하세요.","nav":["요약","조이너 용량","실전 활성도","주포 Top10","카운터 & 편성","리스크 & 작전","용어 해설"],"kpi":[{"label":"Top 4 평균 PCS (주포 정점)","val":"947.0 vs 924.5","sub":"#898 우위 (+22.5)","tone":"win"},{"label":"#5~10 평균 PCS (준주포층)","val":"839.7 vs 735.2","sub":"#898 압도적 우위 (+104.5)","tone":"win"},{"label":"TG8+TG7 조이너 총 EGC","val":"34,176.4M vs 33,916.7M","sub":"보정 포함 백중세 (병질 PCS_J #898 +52.0)","tone":"even"},{"label":"실전 킬 20M+ (Top 100)","val":"68명 vs 44명","sub":"총 킬 4,401.2M vs 3,259.3M (#898 완승)","tone":"win"}],"sec1_h":"1. 30초 요약: 승부의 구도와 필승 전략","sec1_lead":"2026-12-28 JST 실측 기준 #898은 Top 4 평균 PCS(947.0 vs 924.5)뿐만 아니라 #5~10 평균 PCS에서 +104.5(839.7 vs 735.2), 사분면 A 정예 47명 vs 23명으로 주포층과 실전 킬 경험에서 압도합니다. 반면 #699는 전체 TG8의 82.5%(66명)와 Top 4 주포 전원을 [SnS] 단일 연맹에 집결 완료했습니다. 아군 병참 통합과 포탑 연계가 승패를 가릅니다.","sec1_points":["1위는 백중세, #2~#10과 허리층은 #898 압승: #1 대결(リョ〜〜〜朕 Joker 996 vs JWang1 989)은 호각이지만, #5~10 평균 PCS +104.5, PCS 800+ 10명 vs 4명, 사분면 A 47명 vs 23명으로 다중 집결 화력이 압도적.","구조 대결 '3강 분산형(#898)' vs '1강 집중형(#699 [SnS])': [SnS]는 TG8 66명과 Top 4 전원(추정 EGC 27.71B)을 보유. 분산된 상태로 [MIT](TG8 45명 / 18.70B) 단독 소모전에 들어가면 밀릴 위험이 큼.","실전 전투 경험은 #898의 확실한 우위: Top 100 총 킬 4,401.2M vs 3,259.3M, 20M+ 68명 vs 44명, 100M+ 12명 vs 5명(전체 수집 합산 5,314.8M vs 3,463.8M).","#699 숨은 병력 및 탑 미갱신 리스크 경계: Flag D 300M+ 22명(TG8 4명 포함, API상 kills=0.0)과 [SnS] Flag B 8명 존재. #2 MAX I MILLIAN은 PCS 958 대비 nW_pcs 1000(+42)으로 잠재 화력 상향 가능성 있음."],"alliance_h":"주요 연맹별 병참 창고·주포 분포 비교 (2026-12-28 01:07 JST 최초 수집)","alliance_cols":["연맹 / 왕국","TG8 / TG7 및 주포 구성","TG7+ 실측 EGC (Flag D 보정 포함)","전술적 역할 및 특징"],"alliance_rows":[["#898 [MIT] MYTH IN TARGET","TG8 45명 / TG7 25명 (87명·33.77B)｜Top4: 821.0 / Top30: 681.5","18,697.9M (Flag D: 0)","#898 최대 병참 기지. 총 킬 2,923.1M·사분면 A 30명 주둔 회전의 핵심"],["#898 [SGR] Stargazer","TG8 18명 / TG7 9명 (77명·21.64B)｜Top4: 922.5 / Top30: 628.8","9,493.8M (Flag D: 0)","Top 4 중 3명(リョ〜〜〜朕 / レッサー / ERLİK)이 포진한 주포 핵심"],["#898 [KQW] KQW","TG8 10명 / TG7 8명 (74명·16.74B)｜Top4: 688.5 / Top30: 527.1","4,884.0M (Flag D: 0)","#2 주포 ドドド ᴷǫᵂ(PCS 974) 소속. Top 4 통합 시 필수 전력"],["#699 [SnS] ShieldandSpear","TG8 66명 / TG7 18명 (96명·42.63B)｜Top4: 924.5 / Top30: 677.8","24,701.4M (+3,008.1M → 27,709.5M)","상대 1강 연맹. 전체 TG8의 82.5%+Top 4 전원 집결. Flag D 13명 & Flag B 8명 잠재"],["#699 [FTB] FearTheBaddies","TG8 8명 / TG7 12명 (75명·16.06B)｜Top4: 544.0 / Top30: 461.1","4,233.9M (+0.0M)","[SnS] 다음 2위 연맹이나 주포 화력은 평범(총 킬 227.5M)"],["#699 [RAW] WARHUNTERS","TG8 6명 / TG7 15명 (69명·14.58B)｜Top4: 668.2 / Top30: 418.0","2,855.2M (+1,490.6M → 4,345.8M)","Flag D 300M+ 8명 보유로 실측보다 두터움. 포탑 견제 경계"]],"alliance_note":"*참고: #898에는 [pyo](TG8:4/TG7:3/1,931.0M, たんぽぽ PCS 856)와 [PfD](TG8:1/TG7:5/1,141.2M)가 있으며, 상위 10개 연맹 외 무소속 200M+ 도시 3명(#898: アルトリア 301.0M, あくび 266.8M / #699: 아스카린나 238.2M)이 확인됨.","sec2_h":"2. 조이너 '탑승 총량·실전 회전력' 정밀 비교","sec2_lead":"TG8 환경에서는 실전 집결 용량(가정 총 150만 / 순수 조이너 여유 130만)이 15명 인원 제한보다 먼저 찹니다. 1부대 15만~20만(가정) 기준 7~9명의 TG8이면 가득 차므로, 승패는 초반 인원수가 아니라 병질과 장시간 보충 지속력에서 갈립니다(*정확한 상한은 첫 교전 로그로 확인 필요).","cap_tbl_h":"표①: 실전 용량 환산 (총 용량 150만 / 순수 조이너 빈칸 130만 가정)","cap_cols":["조이너 1부대 병력","만석 필요 인원","#898 TG8 (73명) 병렬","#699 TG8 (75명) 병렬","실전 의미 (가정)"],"cap_rows":[["15만 병력 / 부대 (표준 TG8)","9명 (총 10명)","8.1 개","8.3 개","5거점(왕성+4포탑)+동시 공격 3개 순수 TG8 유지"],["18만 병력 / 부대 (중상위 TG8)","8명 (총 9명)","9.1 개","9.4 개","5거점 풀 주둔+동시 공격 4개 이상 여유 유지"],["20만 병력 / 부대 (버프 포함 TG8)","7명 (총 8명)","10.4 개","10.7 개","TG7 혼입 제로 '순수 TG8 주둔' 지속 유지 가능"]],"cap_note":"결론: 초기 인원은 양측 모두 충분합니다. 승부는 TG8 병질(PCS_J 715.4 vs 663.4), TG7+ 포함 지속 보충력, 선착순 4명 영웅 스킬 슬롯 정확도에서 결정됩니다.","ch1_title":"그래프①: 조이너 유효 병력량(EGC_M) 비교 (Top 5 주포 제외)","ch2_title":"그래프②: 단일 연맹별 '병참 창고 용량(TG7+ EGC_M)' 비교","jtbl_h":"표②: TG별·결전 단일연맹(Best-95)·병력구간별 조이너 비교","jtbl_cols":["구분","아군 #898","상대 #699 (실측 → Flag D 보정)","우위·격차"],"jtbl_rows":[["TG8 조이너 (최전선)","73명 (FlagD:0) / EGC 23,858.9M (PCS_J 715.4)","75명 (FlagD:4) / 25,220.9M → 26,488.5M (PCS_J 663.4)","물량 #699 (+1,362~+2,630M)｜병질 #898 (PCS_J +52.0)"],["TG7 조이너 (포탑·로테)","55명 (FlagD:0) / EGC 10,317.5M (PCS_J 596.9)","45명 (FlagD:20) / 4,197.1M → 7,428.2M (PCS_J 543.7)","#898 우위 (+10명 / +2,889M ~ +6,120M)"],["TG8+TG7 합계 풀","128명 / EGC 34,176.4M","120명 (FlagD:24) / 29,418.0M → 33,916.7M","완전 백중 (보정 포함 #898 +259.7M)"],["결전 1연맹 (Best-95)","EGC 28,921.7M (PCS_J 692.4)","27,919.7M → 30,502.6M (PCS_J 648.3)","물량 #699 보정 +1,580.9M｜병질 #898 (PCS_J +44.1)"],["300M+ 중량 탱커 (TG7+ 점수산출)","52명 (FlagD:0)","51명 (+Flag D TG8/TG7 18명)","실측 호각·#699 숨은 예비전력 보유"],["200–299M 주력 회전층 (TG7+ 점수산출)","64명","35명 (+미측정 Flag D)","#898 우위 (점수산출 합계 116명 vs 86명)"]],"sec3_h":"3. 실전 활성도(킬 수) & 2축 전투력 분포","sec3_lead":"#699는 TG8 총원(80 vs 78)과 Top 30 EGC(12,897.6M vs 12,127.1M)에서 두터운 물량을 보이지만, #898은 Top 100 총 킬(4,401.2M vs 3,259.3M)과 사분면 A 정예(47명 vs 23명, 2.04배)에서 크게 앞서 실전 교전 경험이 압도적입니다.","ch3_title":"그래프③: Top 100 킬 구간별 실전 경험자 수 (#898 vs #699)","ch4_title":"그래프④: PCS × DTV 2축 산점도 (양 왕국 Top 30)","sec4_h":"4. 주포 Top 10 대결 & 6탑·이민 점수 괴리 분석","sec4_lead":"#1 맞대결(リョ〜〜〜朕 Joker 996 vs JWang1 989 / 495.0M 킬)은 호각이지만, #898이 #5~10 평균 PCS에서 +104.5(839.7 vs 735.2) 앞서 다면 집결과 포탑 장악에 절대적으로 유리합니다. #699 #2 MAX I MILLIAN(PCS 958 vs nW_pcs 1000)의 탑 미갱신 리스크에 유의하세요.","ch5_title":"그래프⑤: 주포 Top 3 평균 & #1 맞대결 6탑 달성률 레이더 (%)","t699_h":"표③: 상대 왕국 #699 주포 Top 10 (최우선 경계)","t898_h":"표④: 아군 왕국 #898 주포 Top 10 (비교용)","pcols":["#","연맹","플레이어","PCS","DTV","총전투력","추정병력","킬 수","CC/MF/Col/KN"],"csec_h":"5. 집결 카운터 이론 & 이상적 팀 편성 (조이너 배치론)","csec_lead":"KvK 왕성전은 오직 단일 연맹의 점령 시간으로만 승패가 갈립니다(연속 2.5시간 즉시 승리 / 5시간 종료 시 최장, 왕국 합산 불가). 반면 아군 타 연맹이 점령한 포탑은 왕성을 공격하지 않으며 최대 +20% 살상 버프를 부여합니다. 이를 전제로 카운터·분배 전략을 정리합니다.","ctheory_h":"5-1. 집결 카운터 이론(Counter-Rally) & 수비 교대","ctheory_steps":[{"step":"STEP 1｜시스템 전제","title":"자신들이 점령 중인 왕성에는 사전 집결 불가","desc":"주력 연맹 A가 왕성을 지키는 동안 [SnS] 4인방(JWang1 / MAX I MILLIAN / BayrakTar / Vovo351)이 동시 집결을 걸어도 A 스스로는 탈환 집결을 미리 열 수 없습니다(함락 시 5분 손실)."},{"step":"STEP 2｜카운터 착탄","title":"제2연맹 B가 '적 착탄 +1~3초 후'를 저격","desc":"적 착탄 시각 T를 역산하여 연맹 B가 T + 1~3초 뒤 착탄하도록 사전 발사. 적이 뺏는 순간 보충 전 빈 성을 즉시 탈환해 적 점령 시간을 수 초로 차단합니다."},{"step":"STEP 3｜오폭 방지 & 교대","title":"무료 해산은 '출발 전'만 가능! B의 1차 목표는 4포탑 고정","desc":"행군이 시작되면 무료 취소가 불가합니다. 중단(STOP) 판단은 반드시 '카운터 출발 10~15초 전(대기 중)'에 내리고, B의 기본 목표는 오폭 없는 4포탑에 고정하세요."}],"split_h":"표⑤: 우수 조이너를 어디에 모을까? (3가지 편성 비교)","split_cols":["편성안","#898 배치 예시","장점","단점·주의점","추천도"],"split_rows":[["안 1: 1연맹 완전 집중형 (안전 본선)","주력 1연맹(100명): Top 5 주포 + TG8 73명 + 상위 TG7 22명 (나머지 33명 TG7은 제2연맹 대기)","• 왕성 보충력 및 치료 도움 회전 최대화\n• Best-95 EGC 28,921.7M(PCS_J 692.4)로 [SnS] 압도\n• 점령 시간 100% 단일화, 오폭 제로","• 사전 카운터 집결 불가(5분 손실)\n• 1연맹에 5거점 오더 집중\n• TG7 33명 정원 외 이탈","⭕ 가장 안전한 본선 (사전 훈련 없을 시)"],["안 2: 균등 2분할 (50:50)","주포와 TG8 약 36~37명씩 두 연맹 균등 분배","• 2개 연맹 독립 기동 가능","• 왕성 주력 TG8 반감으로 [SnS](TG8 66명+Top4)에 정면 패배\n• 점령 시간 분산으로 패배 위험 극대화","❌ 비추천 (전력·시간 공멸)"],["안 3: [상급 추천] 비대칭 7:3 2연맹 연계","① 주력 연맹(왕성 전담, 100명): Top3~4 주포 + TG8 48~52명 + TG7 44~48명\n② 제2연맹(4포탑&선별 카운터, 60~80명): 준주포(Freyd/たんぽぽ/GENGAR/CEO) + TG8 21~25명 + 잔여 TG7","• 주력은 TG8 약 50명으로 순수 TG8 수비·더블 집결 유지\n• 제2연맹은 오폭 없는 4포탑(+8%/+12%/+15%/+20% 살상) 및 함락 확정 시 카운터 수행\n• TG8+TG7 총 128명 전원 무손실 투입","• 출발 전 채팅 STOP 통제 및 탈환 후 주력 연맹으로의 원활한 이양 훈련 필수","⭐ 통제 가능 시 최적해 (#5~10 +104.5 우위 극대화)"]],"split_note":"[당일 전환 기준] 주력 연맹 실시간 접속 TG8이 35명 미만이거나 출발 전 채팅 통제에 불안이 있다면 즉시 안 1(1연맹 완전 집중)으로 전환하세요.","tool":{"step3_fix_title":"무료 해산은 '출발 전'만 가능! B의 1차 목표는 4포탑 고정","step3_fix_desc":"행군이 시작되면 무료 취소가 불가합니다. 중단(STOP) 판단은 반드시 '카운터 출발 10~15초 전(대기 중)'에 내리고, B의 기본 목표는 오폭 없는 4포탑에 고정하세요.","novc_h":"5-2. 노보이스(No-VC) 카운터 집결 인포그래픽 & 실시간 계산기","novc_lead":"적 주포와 아군 카운터 주포의 왕성까지 편도 행군 시간만 입력하면, 음성 채팅 없이 적 착탄 +2초 뒤에 정확히 꽂히는 발사 타이밍을 즉시 계산합니다.","svg_title":"📊 도해: 왜 '적 남은 타이머'만 보고도 +2초 뒤에 정확히 착탄할까?","svg_enemy":"적 주포 집결 (5:00 + 행군)","svg_ally":"아군 카운터 (대기 → 5:00 + 행군)","svg_wait":"대기","svg_rally":"5:00 집결","svg_march":"행군","svg_push_lbl":"▼ 발사 트리거","svg_cancel_lbl":"출발 15초 전: 해산 마지노선","svg_hit_e":"적 착탄 T","svg_hit_a":"아군 탈환","calc_title":"🧮 실시간 발사 시각 계산기 (모바일 한 손 최적화)","lbl_me":"적 주포 편도 행군 M_E (초)","lbl_ma":"아군 카운터 편도 행군 M_A (초)","lbl_s":"목표 안전 마진 S (초)","lbl_erem":"적 집결 남은 시간 (선택·분:초)","btn_utc":"현재 UTC 불러오기","res_timer_lbl":"🎯 목시 발사 트리거 (시계 불필요)","res_utc_lbl":"🕒 UTC 발사 시각 (글로벌 채팅용)","res_timer_fmt":"적 타이머 {timer} 에 5분 집결 클릭","res_wait_fmt":"(적 시작 후 {wait}초 대기 ｜ 착탄차 +{s}초)","res_utc_fmt":"{push} UTC 발사 → {hit} UTC 착탄","res_ng_title":"⚠️ 거리 초과: 5분 집결로 닿지 않습니다!","res_ng_desc":"아군이 적보다 {diff}초 더 멉니다. 왕성 근처로 텔레포트(M_A ≤ M_E)하거나 행군 가속 후 시간으로 재계산하세요.","btn_copy":"📋 채팅 붙여넣기용 문구 복사","copied":"✅ 복사 완료!","sig_title":"💬 노보이스 '3대 텍스트 신호' 프로토콜 (출발 전 결정·오폭 제로)","sigs":[{"icon":"❌","code":"STOP (출발 전 해산)","when":"카운터 출발 10~15초 전 (대기 중에만)","act":"행군 후 무료 취소 불가! A가 버틸 것 같으면 출발 전에 ❌ 입력 후 B는 해산하여 포탑 지원."},{"icon":"🔥","code":"GO (함락 확정 시에만)","when":"적 연타로 A의 함락이 확실할 때","act":"애매할 땐 쏘지 말고 함락 확정 시에만 발사해 T+2초에 빈 왕성을 즉시 탈환!"},{"icon":"🛡️","code":"포탑 고정 & 교대","when":"평시 및 탈환 직후","act":"B의 기본 목표는 4포탑 고정(오폭 제로, 최대 +20% 살상). 탈환 후 즉시 수비 영웅 및 주력 A로 교대."}],"mat_title":"표⑤-2: 적 행군(세로) × 아군 행군(가로) '누를 적 남은 타이머' 히트맵 (+2초 기준)","mat_corner":"적 M_E \\ 아군 M_A","mat_ng":"NG (멂)","mat_legend":"🟢 녹색 = 여유 있게 가능 (권장 M_A ≤ M_E) ｜ 🔴 적색 = 너무 멀어 5분 카운터 불가 (근접 텔포 또는 가속 필요)","res_past_title":"⚠️ 발사 타이밍 경과 (이번 웨이브 패스)","res_past_desc":"적 남은 시간({erem})이 이미 발사 트리거({timer})보다 적습니다. 무리하게 쏘면 늦게 도착하므로 다음 집결을 노리세요."},"sec5_h":"6. 미수집 리스크(Flag D / B) & 왕성전 액션 가이드","flagd_h":"표⑥: 상대 #699 미수집 300M+(Flag D) 22명 경계 리스트","flagd_lead":"점수 산출 제외 대상(API상 kills=0.0)이나 TG8 4명([SnS] Dark Rider 502.1M / Chef's Toe Fur 462.3M / Malouni 390.9M / Kris 381.1M)과 TG7 14명이 포함됩니다. 또한 [SnS]에 Flag B 300M+ 8명(ＰｉａＣｏｌａｄａ 648.2M 포함)이 있어 첫 교전 로그 확인이 필수입니다.","flagd_cols":["연맹","플레이어","총전투력","TG (용광로)","경계도"],"action_h":"표⑦: 역할별 행동 지침 & 개전 전 4대 체크리스트","action_cols":["대상·단계","실전 규칙·확인 사항"],"action_rows":[["연맹 편성 (최우선)","[MIT] 병참(TG8 45명·18.70B EGC)과 [SGR]/[KQW] 주포를 주력 1연맹에 모으거나(안 1), 훈련된 7:3 연계(안 3)로 [SnS]에 맞선다."],["왕성·핵심 포탑 주둔","왕성과 핵심 포탑은 '순수 TG8 전용(TG7 혼입 금지)'으로 유지해 PCS_J +52.0 우위(715.4 vs 663.4)를 극대화한다."],["선착순 4명 스킬 슬롯 엄수","7~8명이면 집결이 가득 차므로 선착순 4명의 공격/방어 전용 조이너 영웅 배치를 100% 준수한다."],["4포탑 제압 & 다면 소모전","상대는 #5 이후 PCS(#5~10 +104.5차)와 20M+ 킬 경험자가 급감한다. 준주포층으로 포탑을 장악해 [SnS] 상위를 소모시킨다."],["개전 전 체크① 공수 판정","준비 단계 승패(공격/수비 측)를 확인하고 영지 버프 및 도시 소각(KE) 방어 태세를 공유한다."],["개전 전 체크② 시간대 교대","상대와 피크 타임 차이에 대비해 2~4시간차 교대 인원 및 치료 도움 연타 조를 사전 배치한다."],["개전 전 체크③ 첫 교전 로그 공유","JWang1 / MAX I MILLIAN의 최신 영웅·전용무기 Lv·실제 집결 상한 및 Flag D TG8 4명의 정체를 첫 보고서로 즉시 공유한다."],["개전 전 체크④ 야전병원 관리","병원 초과로 인한 영구 전사 손실을 막기 위해 소량 분할 치료와 연속 연맹 도움을 유지한다."]],"gloss_h":"7. 지표 용어 해설","gloss_items":[["PCS (0–1000)","병사 1명당 순수 전투 밀도. 비경 시련 6탑(부적CC 26%·영웅Col 20%·장비MF 18%·연구KN 14%·종합RS 14%·펫FoL 8%) + 용광로 중립 이민 점수 12%로 산출."],["DTV (0–100)","총전투력에서 비병사 기반 전투력을 제외해 추정한 '출정 가능 병력×병질' 지구력 지표."],["EGC_M","TG8 환산 유효 병력: Troop_M × (TG/8)² (TG8=1.0, TG7=0.766, TG6=0.563)."],["PCS_J","조이너에게 중요한 영웅탑·TG·기초 밀도에 특화한 합류 평가 점수."],["Flag D / B & nW_pcs","Flag D는 6탑·이민 점수 모두 미수집(300M+ 별도 경계), Flag B는 6탑만 수집. nW_pcs > PCS는 탑 미갱신 잠재 강화를 시사."]],"chart_labels":{"egc_cats":["TG8 조이너","TG7 조이너","Best-95 단일연맹"],"s898":"#898 (아군)","s699_meas":"#699 (실측)","s699_est":"#699 (Flag D 보정 상한)","egc_unit":"유효 병력량 EGC (M)","kill_cats":["100M+ (맹장)","50–99M (주력)","20–49M (실전)","<20M (소극)"],"radar_axes":["CC 부적","MF 장비","Col 영웅","KN 연구","RS 종합","FoL 펫"],"r_898_3":"#898 Top3 평균","r_699_3":"#699 Top3 평균","risk_high":"최고 경계 (TG8 380M+)","risk_mid":"경계 (300M+)"}}};
+const CHARTS = {};
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function renderTable(elId, cols, rows) {
+  const head = "<thead><tr>" + cols.map(c => `<th>${esc(c)}</th>`).join("") + "</tr></thead>";
+  const body = "<tbody>" + rows.map(r => "<tr>" + r.map(c => `<td>${c}</td>`).join("") + "</tr>").join("") + "</tbody>";
+  document.getElementById(elId).innerHTML = head + body;
+}
+
+function destroyChart(id) {
+  if (CHARTS[id]) { CHARTS[id].destroy(); delete CHARTS[id]; }
+}
+
+function renderCharts(t) {
+  const cl = t.chart_labels;
+  const gridColor = "rgba(255,255,255,0.08)";
+  const tickColor = "#b7c6df";
+
+  // Chart 1: Joiner EGC
+  destroyChart("ch1");
+  const j8 = KVK_DATA.joiner.s898, j6 = KVK_DATA.joiner.s699;
+  CHARTS.ch1 = new Chart(document.getElementById("ch1"), {
+    type: "bar",
+    data: {
+      labels: cl.egc_cats,
+      datasets: [
+        { label: cl.s898, data: [j8.tg8_egc, j8.tg7_egc, j8.best95_egc], backgroundColor: "rgba(78,168,255,0.85)", borderRadius: 6 },
+        { label: cl.s699_meas, data: [j6.tg8_egc, j6.tg7_egc, j6.best95_egc], backgroundColor: "rgba(255,107,122,0.85)", borderRadius: 6 },
+        { label: cl.s699_est, data: [j6.tg8_egc_est, j6.tg7_egc_est, j6.best95_egc_est], backgroundColor: "rgba(255,183,77,0.55)", borderColor: "#ffb74d", borderWidth: 1.5, borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: tickColor, boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { color: tickColor }, grid: { display: false } },
+        y: { ticks: { color: tickColor }, grid: { color: gridColor }, title: { display: true, text: cl.egc_unit, color: tickColor } }
+      }
+    }
+  });
+
+  // Chart 2: Alliance Depot Horizontal Bar
+  destroyChart("ch2");
+  const ac = KVK_DATA.joiner.alliances_chart;
+  CHARTS.ch2 = new Chart(document.getElementById("ch2"), {
+    type: "bar",
+    data: {
+      labels: ac.map(a => `${a.label} (TG8:${a.tg8})`),
+      datasets: [
+        {
+          label: cl.egc_unit,
+          data: ac.map(a => a.egc),
+          backgroundColor: ac.map(a => a.side === "898" ? "rgba(78,168,255,0.85)" : "rgba(255,107,122,0.85)"),
+          borderRadius: 5
+        },
+        {
+          label: "Flag D Est.",
+          data: ac.map(a => a.est_add),
+          backgroundColor: "rgba(255,183,77,0.65)",
+          borderRadius: 5
+        }
+      ]
+    },
+    options: {
+      indexAxis: "y", responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: tickColor, boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        x: { stacked: true, ticks: { color: tickColor }, grid: { color: gridColor } },
+        y: { stacked: true, ticks: { color: tickColor, font: { size: 11 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Chart 3: Kill Bands
+  destroyChart("ch3");
+  CHARTS.ch3 = new Chart(document.getElementById("ch3"), {
+    type: "bar",
+    data: {
+      labels: cl.kill_cats,
+      datasets: [
+        { label: cl.s898, data: KVK_DATA.kill_bands.s898, backgroundColor: "rgba(78,168,255,0.85)", borderRadius: 6 },
+        { label: cl.s699_meas, data: KVK_DATA.kill_bands.s699, backgroundColor: "rgba(255,107,122,0.85)", borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: tickColor, boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { color: tickColor }, grid: { display: false } },
+        y: { ticks: { color: tickColor }, grid: { color: gridColor } }
+      }
+    }
+  });
+
+  // Chart 4: PCS x DTV Scatter
+  destroyChart("ch4");
+  CHARTS.ch4 = new Chart(document.getElementById("ch4"), {
+    type: "scatter",
+    data: {
+      datasets: [
+        { label: cl.s898 + " Top30", data: KVK_DATA.scatter.s898, backgroundColor: "rgba(78,168,255,0.85)", pointRadius: 5.5 },
+        { label: cl.s699_meas + " Top30", data: KVK_DATA.scatter.s699, backgroundColor: "rgba(255,107,122,0.85)", pointRadius: 5.5 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: tickColor, boxWidth: 12, font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const p = ctx.raw;
+              return `${p.name} | PCS:${p.x} DTV:${p.y} (${p.power_M}M TG${p.tg})`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { min: 550, max: 1000, title: { display: true, text: "PCS", color: tickColor }, ticks: { color: tickColor }, grid: { color: gridColor } },
+        y: { min: 65, max: 105, title: { display: true, text: "DTV", color: tickColor }, ticks: { color: tickColor }, grid: { color: gridColor } }
+      }
+    }
+  });
+
+  // Chart 5: Radar Top3 & #1
+  destroyChart("ch5");
+  const rd = KVK_DATA.radar;
+  CHARTS.ch5 = new Chart(document.getElementById("ch5"), {
+    type: "radar",
+    data: {
+      labels: cl.radar_axes,
+      datasets: [
+        { label: cl.r_898_3, data: rd.s898_top3, borderColor: "#4ea8ff", backgroundColor: "rgba(78,168,255,0.18)", borderWidth: 2.5 },
+        { label: cl.r_699_3, data: rd.s699_top3, borderColor: "#ff6b7a", backgroundColor: "rgba(255,107,122,0.18)", borderWidth: 2.5 },
+        { label: `#898 #1 ${rd.s898_p1_name}`, data: rd.s898_p1, borderColor: "#3ddc97", backgroundColor: "transparent", borderDash: [5,4], borderWidth: 2 },
+        { label: `#699 #1 ${rd.s699_p1_name}`, data: rd.s699_p1, borderColor: "#f0c95c", backgroundColor: "transparent", borderDash: [5,4], borderWidth: 2 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: tickColor, boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        r: {
+          min: 75, max: 120,
+          grid: { color: "rgba(255,255,255,0.12)" },
+          angleLines: { color: "rgba(255,255,255,0.12)" },
+          pointLabels: { color: "#e9eef7", font: { size: 12 } },
+          ticks: { color: tickColor, backdropColor: "transparent", stepSize: 10 }
+        }
+      }
+    }
+  });
+}
+
+let currentMarginS = 2;
+let baseUtcSec = null;
+let lastCopyText = "";
+
+function fmtMMSS(sec) {
+  const s = Math.max(0, Math.round(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+}
+
+function fmtHHMMSS(totalSec) {
+  const s = ((Math.round(totalSec) % 86400) + 86400) % 86400;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  return [h, m, r].map(v => String(v).padStart(2, "0")).join(":");
+}
+
+function parseMMSS(str) {
+  const m = String(str || "").trim().match(/^(\d+):(\d{1,2})$/);
+  if (!m) return 295;
+  return Math.min(300, Math.max(0, parseInt(m[1], 10) * 60 + parseInt(m[2], 10)));
+}
+
+function getNowUtcSec() {
+  const d = new Date();
+  return d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds();
+}
+
+function renderTimelineSvg(tl, me, ma, s) {
+  const wait = (me - ma) + s;
+  const rPush = 300 - wait;
+  const ng = wait < 0;
+  const totalSpan = Math.max(300 + me + s + 12, 370);
+  const x0 = 215, wMax = 615;
+  const sx = sec => x0 + (sec / totalSpan) * wMax;
+
+  const eRallyW = sx(300) - sx(0);
+  const eMarchW = sx(300 + me) - sx(300);
+  const aStart = ng ? 0 : wait;
+  const aWaitW = sx(aStart) - sx(0);
+  const aRallyW = sx(aStart + 300) - sx(aStart);
+  const aMarchW = sx(aStart + 300 + ma) - sx(aStart + 300);
+  const xHitE = sx(300 + me);
+  const xHitA = sx(aStart + 300 + ma);
+  const xCancel = sx(Math.max(0, aStart + 300 - 15));
+
+  const svg = `
+  <svg viewBox="0 0 880 215" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="880" height="215" rx="10" fill="#0d1424"/>
+    ${!ng ? `
+    <line x1="${sx(aStart)}" y1="22" x2="${sx(aStart)}" y2="178" stroke="#f0c95c" stroke-width="2" stroke-dasharray="5,4"/>
+    <text x="${sx(aStart) + 4}" y="18" fill="#f0c95c" font-size="11" font-weight="700">${esc(tl.svg_push_lbl)} (${fmtMMSS(rPush)})</text>
+    ` : ""}
+    <line x1="${xCancel}" y1="36" x2="${xCancel}" y2="180" stroke="#ffb74d" stroke-width="1.5" stroke-dasharray="4,4"/>
+    <text x="${xCancel - 4}" y="196" text-anchor="end" fill="#ffb74d" font-size="10.5" font-weight="700">${esc(tl.svg_cancel_lbl)}</text>
+
+    <text x="12" y="64" fill="#ff9ba5" font-size="11.5" font-weight="700">${esc(tl.svg_enemy)}</text>
+    <rect x="${sx(0)}" y="46" width="${eRallyW}" height="28" rx="5" fill="#b83b4d"/>
+    <text x="${sx(150)}" y="64" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">${esc(tl.svg_rally)} (300s)</text>
+    <rect x="${sx(300)}" y="46" width="${eMarchW}" height="28" rx="5" fill="#ff6b7a"/>
+    <text x="${sx(300 + me/2)}" y="64" text-anchor="middle" fill="#0b101b" font-size="10.5" font-weight="800">${me}s</text>
+    <circle cx="${xHitE}" cy="60" r="5.5" fill="#ff4d63" stroke="#fff" stroke-width="1.5"/>
+    <text x="${xHitE}" y="38" text-anchor="middle" fill="#ff8a96" font-size="10.5" font-weight="700">${esc(tl.svg_hit_e)}</text>
+
+    <text x="12" y="132" fill="#8bc7ff" font-size="11.5" font-weight="700">${esc(tl.svg_ally)}</text>
+    ${!ng && aWaitW > 2 ? `
+    <rect x="${sx(0)}" y="114" width="${aWaitW}" height="28" rx="5" fill="rgba(240,201,92,0.22)" stroke="#f0c95c" stroke-dasharray="3,2"/>
+    <text x="${sx(aStart/2)}" y="132" text-anchor="middle" fill="#f0c95c" font-size="10" font-weight="700">${wait}s</text>
+    ` : ""}
+    <rect x="${sx(aStart)}" y="114" width="${aRallyW}" height="28" rx="5" fill="#1e64b7"/>
+    <text x="${sx(aStart + 150)}" y="132" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">${esc(tl.svg_rally)} (300s)</text>
+    <rect x="${sx(aStart + 300)}" y="114" width="${aMarchW}" height="28" rx="5" fill="${ng ? '#ff6b7a' : '#4ea8ff'}"/>
+    <text x="${sx(aStart + 300 + ma/2)}" y="132" text-anchor="middle" fill="#0b101b" font-size="10.5" font-weight="800">${ma}s</text>
+    <circle cx="${xHitA}" cy="128" r="5.5" fill="${ng ? '#ff4d63' : '#3ddc97'}" stroke="#fff" stroke-width="1.5"/>
+    <text x="${xHitA}" y="162" text-anchor="middle" fill="${ng ? '#ff8a96' : '#3ddc97'}" font-size="11" font-weight="800">${esc(tl.svg_hit_a)} (${ng ? '+' + (ma - me) + 's NG' : '+' + s + 's'})</text>
+  </svg>`;
+  document.getElementById("timelineSvgWrap").innerHTML = svg;
+}
+
+function updateCounterCalc() {
+  const lang = document.getElementById("langSelect").value || "ja";
+  const tl = (I18N[lang] || I18N.ja).tool;
+  const me = Math.max(1, parseInt(document.getElementById("inMe").value, 10) || 45);
+  const ma = Math.max(1, parseInt(document.getElementById("inMa").value, 10) || 35);
+  const s = currentMarginS;
+  const wait = (me - ma) + s;
+  const rPush = 300 - wait;
+
+  renderTimelineSvg(tl, me, ma, s);
+
+  const resEl = document.getElementById("calcResults");
+  if (wait < 0) {
+    const diff = ma - me;
+    resEl.innerHTML = `
+      <div class="res-card ng">
+        <div class="res-big">${esc(tl.res_ng_title)}</div>
+        <div class="res-sub">${esc(tl.res_ng_desc.replace("{diff}", diff))}</div>
+      </div>
+    `;
+    lastCopyText = `[COUNTER NG] Ally march (${ma}s) > Enemy march (${me}s). Port closer or use march speedup!`;
+    return;
+  }
+
+  const nowUtc = baseUtcSec !== null ? baseUtcSec : getNowUtcSec();
+  const erem = parseMMSS(document.getElementById("inErem").value);
+  if (erem < rPush) {
+    resEl.innerHTML = `
+      <div class="res-card ng">
+        <div class="res-big">${esc(tl.res_past_title)}</div>
+        <div class="res-sub">${esc(tl.res_past_desc.replace("{erem}", fmtMMSS(erem)).replace("{timer}", fmtMMSS(rPush)))}</div>
+      </div>
+    `;
+    lastCopyText = `[COUNTER SKIP] Enemy timer (${fmtMMSS(erem)}) already passed push trigger (${fmtMMSS(rPush)}). Wait for next wave!`;
+    return;
+  }
+  const enemyHitUtc = nowUtc + erem + me;
+  const allyHitUtc = enemyHitUtc + s;
+  const allyPushUtc = allyHitUtc - 300 - ma;
+
+  const timerStr = fmtMMSS(rPush);
+  const pushStr = fmtHHMMSS(allyPushUtc);
+  const hitStr = fmtHHMMSS(allyHitUtc);
+
+  resEl.innerHTML = `
+    <div class="res-card">
+      <div class="res-lbl">${esc(tl.res_timer_lbl)}</div>
+      <div class="res-big">${esc(tl.res_timer_fmt.replace("{timer}", timerStr))}</div>
+      <div class="res-sub">${esc(tl.res_wait_fmt.replace("{wait}", wait).replace("{s}", s))}</div>
+    </div>
+    <div class="res-card">
+      <div class="res-lbl">${esc(tl.res_utc_lbl)}</div>
+      <div class="res-big">${esc(tl.res_utc_fmt.replace("{push}", pushStr).replace("{hit}", hitStr))}</div>
+      <div class="res-sub">Enemy Hit: ${fmtHHMMSS(enemyHitUtc)} UTC | Margin: +${s}s</div>
+    </div>
+  `;
+  lastCopyText = `[COUNTER RALLY] Enemy Hit: ${fmtHHMMSS(enemyHitUtc)} UTC | PUSH 5m Rally at ${pushStr} UTC (Enemy Timer ${timerStr}) -> Hit ${hitStr} UTC (+${s}s) | Cancel if ❌`;
+}
+
+function renderMatrixTable(tl) {
+  const eList = [30, 35, 40, 45, 50, 55];
+  const aList = [25, 30, 35, 40, 45, 50];
+  const cols = [tl.mat_corner, ...aList.map(a => `${a}s`)];
+  const rows = eList.map(me => {
+    const cells = [`<strong>${me}s</strong>`];
+    for (const ma of aList) {
+      const wait = (me - ma) + 2;
+      if (wait < 0) {
+        cells.push(`<span class="num">${esc(tl.mat_ng)}</span>`);
+      } else {
+        cells.push(`<span class="num">${fmtMMSS(300 - wait)}</span>`);
+      }
+    }
+    return cells;
+  });
+  const head = "<thead><tr>" + cols.map(c => `<th>${esc(c)}</th>`).join("") + "</tr></thead>";
+  const body = "<tbody>" + eList.map((me, ri) => {
+    return "<tr>" + rows[ri].map((c, ci) => {
+      if (ci === 0) return `<td>${c}</td>`;
+      const ma = aList[ci - 1];
+      const wait = (me - ma) + 2;
+      const cls = wait < 0 ? "mat-ng" : (wait <= 2 ? "mat-tight" : "mat-ok");
+      return `<td class="${cls}">${c}</td>`;
+    }).join("") + "</tr>";
+  }).join("") + "</tbody>";
+  document.getElementById("matTbl").innerHTML = head + body;
+}
+
+function applyLang(lang) {
+  const t = I18N[lang] || I18N.ja;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = t.title;
+  document.getElementById("langSelect").value = lang;
+
+  const url = new URL(window.location.href);
+  url.searchParams.set("lang", lang);
+  window.history.replaceState({}, "", url.toString());
+
+  const ids = ["#sec1","#sec2","#sec3","#sec4","#secCounter","#sec5","#glossary"];
+  document.getElementById("navLinks").innerHTML = t.nav.map((label, i) => `<a href="${ids[i]}">${esc(label)}</a>`).join("");
+
+  document.getElementById("heroBadge").textContent = t.badge;
+  document.getElementById("heroH1").textContent = t.hero_h1;
+  document.getElementById("heroSub").textContent = t.hero_sub;
+  document.getElementById("heroDisclaimer").textContent = t.disclaimer;
+
+  document.getElementById("kpiGrid").innerHTML = t.kpi.map(k => `
+    <div class="kpi-card ${k.tone}">
+      <div class="kpi-label">${esc(k.label)}</div>
+      <div class="kpi-val">${esc(k.val)}</div>
+      <div class="kpi-sub">${esc(k.sub)}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("sec1H").textContent = t.sec1_h;
+  document.getElementById("sec1Lead").textContent = t.sec1_lead;
+  document.getElementById("sec1List").innerHTML = t.sec1_points.map(p => `<li>${esc(p)}</li>`).join("");
+  document.getElementById("allianceH").textContent = t.alliance_h;
+  document.getElementById("allianceNote").textContent = t.alliance_note;
+  renderTable("allianceTbl", t.alliance_cols, t.alliance_rows.map(r => [`<strong>${esc(r[0])}</strong>`, esc(r[1]), `<strong>${esc(r[2])}</strong>`, esc(r[3])]));
+
+  document.getElementById("sec2H").textContent = t.sec2_h;
+  document.getElementById("sec2Lead").textContent = t.sec2_lead;
+  document.getElementById("capTblH").textContent = t.cap_tbl_h;
+  renderTable("capTbl", t.cap_cols, t.cap_rows.map(r => r.map((c, idx) => idx >= 1 && idx <= 3 ? `<span class="num">${esc(c)}</span>` : esc(c))));
+  document.getElementById("capNote").textContent = t.cap_note;
+  document.getElementById("ch1Title").textContent = t.ch1_title;
+  document.getElementById("ch2Title").textContent = t.ch2_title;
+
+  document.getElementById("jtblH").textContent = t.jtbl_h;
+  renderTable("jtbl", t.jtbl_cols, t.jtbl_rows.map(r => r.map(c => esc(c))));
+
+  document.getElementById("sec3H").textContent = t.sec3_h;
+  document.getElementById("sec3Lead").textContent = t.sec3_lead;
+  document.getElementById("ch3Title").textContent = t.ch3_title;
+  document.getElementById("ch4Title").textContent = t.ch4_title;
+
+  document.getElementById("sec4H").textContent = t.sec4_h;
+  document.getElementById("sec4Lead").textContent = t.sec4_lead;
+  document.getElementById("ch5Title").textContent = t.ch5_title;
+
+  const fmtTop10 = (list, cls) => list.map(p => [
+    `<span class="num">${p.rank}</span>`,
+    `<span class="${cls}">[${esc(p.abbr)}]</span>`,
+    `<strong>${esc(p.name)}</strong>`,
+    `<span class="num"><strong>${p.pcs}</strong></span>`,
+    `<span class="num">${p.dtv}</span>`,
+    `<span class="num">${p.power_M}M</span>`,
+    `<span class="num">${p.troop_M}M</span>`,
+    `<span class="num">${p.kills_M}M</span>`,
+    `<span class="num">${p.cc}/${p.mf}/${p.col}/${p.kn}</span>`
+  ]);
+  document.getElementById("t699H").textContent = t.t699_h;
+  renderTable("t699", t.pcols, fmtTop10(KVK_DATA.top10_699, "tag-699"));
+  document.getElementById("t898H").textContent = t.t898_h;
+  renderTable("t898", t.pcols, fmtTop10(KVK_DATA.top10_898, "tag-898"));
+
+  document.getElementById("csecH").textContent = t.csec_h;
+  document.getElementById("csecLead").textContent = t.csec_lead;
+  document.getElementById("ctheoryH").textContent = t.ctheory_h;
+  document.getElementById("ctheoryGrid").innerHTML = t.ctheory_steps.map(s => `
+    <div class="step-card">
+      <div class="step-tag">${esc(s.step)}</div>
+      <div class="step-title">${esc(s.title)}</div>
+      <div class="step-desc">${esc(s.desc)}</div>
+    </div>
+  `).join("");
+  document.getElementById("splitH").textContent = t.split_h;
+  renderTable("splitTbl", t.split_cols, t.split_rows.map(r => [
+    `<strong>${esc(r[0])}</strong>`,
+    `<span class="preline">${esc(r[1])}</span>`,
+    `<span class="preline">${esc(r[2])}</span>`,
+    `<span class="preline">${esc(r[3])}</span>`,
+    `<strong>${esc(r[4])}</strong>`
+  ]));
+  document.getElementById("splitNote").textContent = t.split_note;
+
+  const tl = t.tool;
+  document.getElementById("novcH").textContent = tl.novc_h;
+  document.getElementById("novcLead").textContent = tl.novc_lead;
+  document.getElementById("svgTitle").textContent = tl.svg_title;
+  document.getElementById("calcTitle").textContent = tl.calc_title;
+  document.getElementById("lblMe").textContent = tl.lbl_me;
+  document.getElementById("lblMa").textContent = tl.lbl_ma;
+  document.getElementById("lblS").textContent = tl.lbl_s;
+  document.getElementById("lblErem").textContent = tl.lbl_erem;
+  document.getElementById("btnUtc").textContent = tl.btn_utc;
+  document.getElementById("btnCopy").textContent = tl.btn_copy;
+  document.getElementById("sigTitle").textContent = tl.sig_title;
+  document.getElementById("sigGrid").innerHTML = tl.sigs.map(sg => `
+    <div class="sig-card">
+      <div class="sig-head">
+        <span class="sig-icon">${sg.icon}</span>
+        <div>
+          <div class="sig-code">${esc(sg.code)}</div>
+          <div class="sig-when">${esc(sg.when)}</div>
+        </div>
+      </div>
+      <div class="sig-act">${esc(sg.act)}</div>
+    </div>
+  `).join("");
+  document.getElementById("matTitle").textContent = tl.mat_title;
+  renderMatrixTable(tl);
+  document.getElementById("matLegend").textContent = tl.mat_legend;
+  updateCounterCalc();
+
+  document.getElementById("sec5H").textContent = t.sec5_h;
+  document.getElementById("flagdH").textContent = t.flagd_h;
+  document.getElementById("flagdLead").textContent = t.flagd_lead;
+  renderTable("flagdTbl", t.flagd_cols, KVK_DATA.flag_d_699.map(r => [
+    `<span class="tag-699">[${esc(r.abbr)}]</span>`,
+    `<strong>${esc(r.name)}</strong>`,
+    `<span class="num">${r.power_M}M</span>`,
+    `<span class="num">TG${r.tg} (Stv${r.stove_lv})</span>`,
+    (r.tg >= 8 && r.power_M >= 380)
+      ? `<span class="risk-hi">${esc(t.chart_labels.risk_high)}</span>`
+      : `<span class="risk-md">${esc(t.chart_labels.risk_mid)}</span>`
+  ]));
+
+  document.getElementById("actionH").textContent = t.action_h;
+  renderTable("actionTbl", t.action_cols, t.action_rows.map(r => [`<strong>${esc(r[0])}</strong>`, esc(r[1])]));
+
+  document.getElementById("glossH").textContent = t.gloss_h;
+  document.getElementById("glossGrid").innerHTML = t.gloss_items.map(g => `
+    <div class="gloss-item">
+      <div class="gloss-term">${esc(g[0])}</div>
+      <div class="gloss-desc">${esc(g[1])}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("footerMeta").textContent = `Data fetched: ${KVK_DATA.fetched_at} | Canonical Scorer: ${KVK_DATA.scorer_spec}`;
+  renderCharts(t);
+}
+
+document.getElementById("inMe").addEventListener("input", updateCounterCalc);
+document.getElementById("inMa").addEventListener("input", updateCounterCalc);
+document.getElementById("inErem").addEventListener("input", updateCounterCalc);
+document.querySelectorAll(".m-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".m-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentMarginS = parseInt(btn.dataset.s, 10) || 2;
+    updateCounterCalc();
+  });
+});
+document.getElementById("btnUtc").addEventListener("click", () => {
+  baseUtcSec = getNowUtcSec();
+  updateCounterCalc();
+});
+document.getElementById("btnCopy").addEventListener("click", () => {
+  const lang = document.getElementById("langSelect").value || "ja";
+  const tl = (I18N[lang] || I18N.ja).tool;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lastCopyText).catch(() => {});
+  }
+  const btn = document.getElementById("btnCopy");
+  btn.textContent = tl.copied;
+  setTimeout(() => { btn.textContent = tl.btn_copy; }, 1600);
+});
+
+document.getElementById("langSelect").addEventListener("change", e => applyLang(e.target.value));
+const initLang = new URLSearchParams(window.location.search).get("lang");
+applyLang(I18N[initLang] ? initLang : "ja");
+</script>
+</body>
+</html>
